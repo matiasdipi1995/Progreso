@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Progreso.Mobile.Pages.SaludPage"
+             Title="Salud">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- IMC y Peso -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Peso e IMC" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="EntryAltura" Placeholder="Altura en cm (ej: 175)" Keyboard="Numeric" />
+                    <Entry x:Name="EntryPesoInicial" Placeholder="Peso inicial kg" Keyboard="Numeric" />
+                    <Entry x:Name="EntryPesoObjetivo" Placeholder="Peso objetivo kg" Keyboard="Numeric" />
+                    <Button Text="Guardar Perfil" Clicked="OnGuardarPerfilClicked" />
+
+                    <Entry x:Name="EntryPesoActual" Placeholder="Nuevo peso actual kg" Keyboard="Numeric" />
+                    <Button Text="Registrar Peso" Clicked="OnRegistrarPesoClicked" BackgroundColor="DarkSlateBlue" />
+
+                    <ProgressBar x:Name="ProgPesoInvertido" Progress="0" />
+                    <Label x:Name="LblImc" FontSize="13" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Hábito de Tiempo -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Hábito de Tiempo" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="EntryHabito" Placeholder="Hábito (ej: Meditación)" Text="Meditación" />
+                    <Entry x:Name="EntryMinutos" Placeholder="Minutos" Keyboard="Numeric" />
+                    <Entry x:Name="EntryNotasHabito" Placeholder="Notas" />
+                    <Button Text="Registrar Minutos" Clicked="OnRegistrarTiempoClicked" BackgroundColor="Teal" />
+                    <Label x:Name="LblResumenTiempo" FontSize="13" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Lectura -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Lectura" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="EntryTituloLibro" Placeholder="Título del libro" />
+                    <Entry x:Name="EntryTotalPaginas" Placeholder="Total de páginas" Keyboard="Numeric" />
+                    <Button Text="Agregar Libro" Clicked="OnCrearLibroClicked" />
+                    <Button Text="+3 Páginas" Clicked="OnSumarTresPaginasClicked" BackgroundColor="DarkGreen" />
+                    <ProgressBar x:Name="ProgLectura" Progress="0" />
+                    <Label x:Name="LblLectura" FontSize="13" />
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

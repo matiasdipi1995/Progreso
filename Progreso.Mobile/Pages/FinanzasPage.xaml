@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Progreso.Mobile.Pages.FinanzasPage"
+             Title="Finanzas">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Billeteras -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Billeteras" FontSize="18" FontAttributes="Bold" />
+                    <Picker x:Name="PickerBilleteras" SelectedIndexChanged="OnBilleteraChanged" />
+                    <Entry x:Name="EntryNombreBilletera" Placeholder="Nombre de billetera" />
+                    <Entry x:Name="EntryTna" Placeholder="TNA (%)" Keyboard="Numeric" />
+                    <Button Text="Guardar Billetera" Clicked="OnGuardarBilleteraClicked" />
+                    <Label x:Name="LblResumenBilletera" FontSize="13" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Movimientos -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Movimientos" FontSize="18" FontAttributes="Bold" />
+                    <Picker x:Name="PickerTipoMovimiento" />
+                    <Entry x:Name="EntryMontoMovimiento" Placeholder="Monto" Keyboard="Numeric" />
+                    <Entry x:Name="EntryDescMovimiento" Placeholder="Descripción" />
+                    <DatePicker x:Name="DateMovimiento" />
+                    <Button Text="Agregar Movimiento" Clicked="OnAgregarMovimientoClicked" />
+
+                    <CollectionView x:Name="CvMovimientos" HeightRequest="150">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout Padding="4">
+                                    <Label Text="{Binding Resumen}" FontSize="13" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Metas de Ahorro -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Metas de Ahorro" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="EntryNombreMeta" Placeholder="Nombre de la meta" />
+                    <Entry x:Name="EntryMontoObjetivo" Placeholder="Monto objetivo" Keyboard="Numeric" />
+                    <Entry x:Name="EntryAporteSemanal" Placeholder="Aporte semanal comprometido" Keyboard="Numeric" />
+                    <Picker x:Name="PickerDiaRecordatorio" />
+                    <Button Text="Crear Meta" Clicked="OnCrearMetaClicked" />
+                    <Button Text="Cumplir Aporte Semanal" Clicked="OnCumplirSemanalClicked" BackgroundColor="Teal" />
+
+                    <ProgressBar x:Name="ProgMeta" Progress="0" />
+                    <Label x:Name="LblDetalleMeta" FontSize="13" />
+
+                    <CollectionView x:Name="CvMetas" HeightRequest="140">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout Padding="4">
+                                    <Label Text="{Binding Resumen}" FontSize="13" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

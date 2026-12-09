@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Progreso.Mobile.Pages.LoginPage"
+             Title="Acceso a Progreso">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
+
+            <Label Text="Progreso"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <!-- Bloque Login / Registro -->
+            <VerticalStackLayout x:Name="PanelLogin" Spacing="12">
+                <Entry x:Name="EntryEmail" Placeholder="Email" Keyboard="Email" />
+                <Entry x:Name="EntryPassword" Placeholder="Contraseña" IsPassword="True" />
+                <Button Text="Iniciar Sesión" Clicked="OnLoginClicked" />
+                <Button Text="Registrarme" Clicked="OnRegistrarClicked" BackgroundColor="Gray" />
+
+                <BoxView HeightRequest="1" Color="LightGray" Margin="0,8" />
+
+                <Entry x:Name="EntryCodigo" Placeholder="Código de 6 dígitos (verificación)" Keyboard="Numeric" MaxLength="6" />
+                <Button Text="Verificar Email" Clicked="OnVerificarClicked" BackgroundColor="DarkSlateGray" />
+            </VerticalStackLayout>
+
+            <!-- Bloque PIN / Huella -->
+            <VerticalStackLayout x:Name="PanelDesbloqueo" Spacing="12" IsVisible="False">
+                <Label x:Name="LblBienvenida" FontSize="16" HorizontalOptions="Center" />
+                <Entry x:Name="EntryPin"
+                       Placeholder="PIN de 4 dígitos"
+                       Keyboard="Numeric"
+                       MaxLength="4"
+                       IsPassword="True" />
+                <Button Text="Ingresar con PIN" Clicked="OnValidarPinClicked" />
+                <Button Text="Desbloquear con Huella" Clicked="OnHuellaClicked" BackgroundColor="Teal" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

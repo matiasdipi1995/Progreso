@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Progreso.Api/Progreso.Api.csproj" />
+  <Project Path="Progreso.Core/Progreso.Core.csproj" />
+  <Project Path="Progreso.Desktop/Progreso.Desktop.csproj" />
+  <Project Path="Progreso.Mobile/Progreso.Mobile.csproj" />
+</Solution>

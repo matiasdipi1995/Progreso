@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Progreso.Mobile.Pages.ProductividadPage"
+             Title="Productividad">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Vista Hoy -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Hoy" FontSize="18" FontAttributes="Bold" />
+                    <CollectionView x:Name="CvHoy" SelectionMode="Single" HeightRequest="150">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout Padding="4">
+                                    <Label Text="{Binding Texto}" FontSize="13" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Button Text="Alternar Completado en Hoy" Clicked="OnToggleHoyClicked" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Tareas y Pasos -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Tareas Temporales por Pasos" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="EntryTituloTarea" Placeholder="Título de tarea" />
+                    <Button Text="Crear Tarea" Clicked="OnCrearTareaClicked" />
+
+                    <Picker x:Name="PickerTareas" />
+                    <Entry x:Name="EntryDescPaso" Placeholder="Descripción del paso" />
+                    <Entry x:Name="EntryOrdenPaso" Placeholder="Orden (ej: 1)" Keyboard="Numeric" Text="1" />
+                    <DatePicker x:Name="DatePaso" />
+                    <Button Text="Agregar Paso" Clicked="OnAgregarPasoClicked" BackgroundColor="DarkSlateBlue" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Rutinas Fijas -->
+            <Frame Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Rutinas Fijas" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="EntryTituloRutina" Placeholder="Título de rutina" />
+                    <Entry x:Name="EntryDiasCsv" Placeholder="Días 0=Dom..6=Sáb (ej: 1,2,3,4,5)" Text="1,2,3,4,5" />
+                    <Button Text="Crear Rutina" Clicked="OnCrearRutinaClicked" BackgroundColor="Teal" />
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
