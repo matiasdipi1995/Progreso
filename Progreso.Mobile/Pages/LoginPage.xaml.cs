@@ -9,6 +9,8 @@ public partial class LoginPage : ContentPage
     private readonly MobileApiClientService _api;
     private readonly IServiceProvider _services;
 
+    private string _pinIngresado = string.Empty;
+
     public LoginPage(MobileSessionService session, MobileApiClientService api, IServiceProvider services)
     {
         InitializeComponent();
@@ -17,7 +19,7 @@ public partial class LoginPage : ContentPage
         _services = services;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
 
@@ -26,10 +28,9 @@ public partial class LoginPage : ContentPage
             PanelLogin.IsVisible = false;
             PanelDesbloqueo.IsVisible = true;
             LblBienvenida.Text = $"Hola, {_session.Email}";
-
-            // Intentar huella automáticamente si ya tiene sesión
-            if (await _session.AutenticarConHuellaAsync())
-                EntrarAlAppShell();
+            _pinIngresado = string.Empty;
+            LblErrorPin.IsVisible = false;
+            ActualizarIndicadoresPin();
         }
         else
         {
@@ -137,30 +138,77 @@ public partial class LoginPage : ContentPage
         await DisplayAlertAsync(ok ? "Email verificado" : "Error", msg, "OK");
     }
 
-    private async void OnValidarPinClicked(object? sender, EventArgs e)
+    // ==================== TABLERO PIN Y HUELLA ====================
+
+    private async void OnNumeroPinClicked(object? sender, EventArgs e)
     {
-        string pin = EntryPin.Text?.Trim() ?? string.Empty;
-        if (_session.ValidarPin(pin))
+        if (_pinIngresado.Length >= 4) return;
+        if (sender is not Button btn) return;
+
+        string digito = btn.CommandParameter?.ToString() ?? btn.Text ?? string.Empty;
+        if (digito.Length != 1 || !char.IsDigit(digito[0])) return;
+
+        LblErrorPin.IsVisible = false;
+        _pinIngresado += digito;
+        ActualizarIndicadoresPin();
+
+        if (_pinIngresado.Length == 4)
         {
-            EntrarAlAppShell();
+            if (_session.ValidarPin(_pinIngresado))
+            {
+                EntrarAlAppShell();
+            }
+            else
+            {
+                LblErrorPin.Text = "PIN incorrecto. Intentá de nuevo.";
+                LblErrorPin.IsVisible = true;
+                await Task.Delay(250);
+                _pinIngresado = string.Empty;
+                ActualizarIndicadoresPin();
+            }
         }
-        else
+    }
+
+    private void OnBorrarPinClicked(object? sender, EventArgs e)
+    {
+        if (_pinIngresado.Length == 0) return;
+
+        _pinIngresado = _pinIngresado[..^1];
+        LblErrorPin.IsVisible = false;
+        ActualizarIndicadoresPin();
+    }
+
+    private void ActualizarIndicadoresPin()
+    {
+        Border[] puntos = { PinDot1, PinDot2, PinDot3, PinDot4 };
+        Color relleno = Color.FromArgb("#512BD4");
+
+        for (int i = 0; i < puntos.Length; i++)
         {
-            await DisplayAlertAsync("Acceso denegado", "PIN incorrecto.", "OK");
-            EntryPin.Text = string.Empty;
+            puntos[i].BackgroundColor = i < _pinIngresado.Length ? relleno : Colors.Transparent;
         }
     }
 
     private async void OnHuellaClicked(object? sender, EventArgs e)
     {
-        if (await _session.AutenticarConHuellaAsync())
-            EntrarAlAppShell();
-        else
-            await DisplayAlertAsync("Biometría", "No se pudo validar la huella.", "OK");
+        try
+        {
+            if (await _session.AutenticarConHuellaAsync())
+                EntrarAlAppShell();
+            else
+                await DisplayAlertAsync("Biometría", "No se pudo validar la huella.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Biometría no disponible", $"Usá tu PIN para ingresar. ({ex.Message})", "OK");
+        }
     }
 
     private void EntrarAlAppShell()
     {
-        Application.Current!.Windows[0].Page = _services.GetRequiredService<AppShell>();
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            Application.Current!.Windows[0].Page = _services.GetRequiredService<AppShell>();
+        });
     }
 }

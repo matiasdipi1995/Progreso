@@ -26,16 +26,92 @@
                     <Button Text="Verificar Email" Clicked="OnVerificarClicked" BackgroundColor="DarkSlateGray" />
                 </VerticalStackLayout>
 
-                <!-- Bloque PIN / Huella -->
-                <VerticalStackLayout x:Name="PanelDesbloqueo" Spacing="12" IsVisible="False">
-                    <Label x:Name="LblBienvenida" FontSize="16" HorizontalOptions="Center" />
-                    <Entry x:Name="EntryPin"
-                           Placeholder="PIN de 4 dígitos"
-                           Keyboard="Numeric"
-                           MaxLength="4"
-                           IsPassword="True" />
-                    <Button Text="Ingresar con PIN" Clicked="OnValidarPinClicked" />
-                    <Button Text="Desbloquear con Huella" Clicked="OnHuellaClicked" BackgroundColor="Teal" />
+                <!-- Bloque PIN con tablero numérico + Huella -->
+                <VerticalStackLayout x:Name="PanelDesbloqueo" Spacing="16" IsVisible="False">
+                    <Label x:Name="LblBienvenida"
+                           FontSize="16"
+                           HorizontalOptions="Center" />
+
+                    <Label Text="Ingresá tu PIN de 4 dígitos"
+                           FontSize="14"
+                           TextColor="Gray"
+                           HorizontalOptions="Center" />
+
+                    <!-- 4 indicadores visuales del PIN -->
+                    <HorizontalStackLayout Spacing="16" HorizontalOptions="Center" Margin="0,4">
+                        <Border x:Name="PinDot1" WidthRequest="18" HeightRequest="18" StrokeShape="RoundRectangle 9" Stroke="#512BD4" StrokeThickness="2" BackgroundColor="Transparent" />
+                        <Border x:Name="PinDot2" WidthRequest="18" HeightRequest="18" StrokeShape="RoundRectangle 9" Stroke="#512BD4" StrokeThickness="2" BackgroundColor="Transparent" />
+                        <Border x:Name="PinDot3" WidthRequest="18" HeightRequest="18" StrokeShape="RoundRectangle 9" Stroke="#512BD4" StrokeThickness="2" BackgroundColor="Transparent" />
+                        <Border x:Name="PinDot4" WidthRequest="18" HeightRequest="18" StrokeShape="RoundRectangle 9" Stroke="#512BD4" StrokeThickness="2" BackgroundColor="Transparent" />
+                    </HorizontalStackLayout>
+
+                    <Label x:Name="LblErrorPin"
+                           TextColor="Crimson"
+                           FontSize="13"
+                           HorizontalOptions="Center"
+                           IsVisible="False" />
+
+                    <!-- Tablero numérico 3x4 -->
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                          ColumnDefinitions="*,*,*"
+                          RowSpacing="14"
+                          ColumnSpacing="14"
+                          MaximumWidthRequest="280"
+                          HorizontalOptions="Center"
+                          Margin="0,8,0,0">
+
+                        <!-- Fila 1 -->
+                        <Button Grid.Row="0" Grid.Column="0" Text="1" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="1" />
+                        <Button Grid.Row="0" Grid.Column="1" Text="2" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="2" />
+                        <Button Grid.Row="0" Grid.Column="2" Text="3" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="3" />
+
+                        <!-- Fila 2 -->
+                        <Button Grid.Row="1" Grid.Column="0" Text="4" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="4" />
+                        <Button Grid.Row="1" Grid.Column="1" Text="5" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="5" />
+                        <Button Grid.Row="1" Grid.Column="2" Text="6" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="6" />
+
+                        <!-- Fila 3 -->
+                        <Button Grid.Row="2" Grid.Column="0" Text="7" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="7" />
+                        <Button Grid.Row="2" Grid.Column="1" Text="8" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="8" />
+                        <Button Grid.Row="2" Grid.Column="2" Text="9" FontSize="22" FontAttributes="Bold" WidthRequest="72" HeightRequest="72" CornerRadius="36" HorizontalOptions="Center" Clicked="OnNumeroPinClicked" CommandParameter="9" />
+
+                        <!-- Fila 4: Huella | 0 | Borrar -->
+                        <Button Grid.Row="3" Grid.Column="0"
+                                Text="Huella"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                Padding="0"
+                                BackgroundColor="Teal"
+                                TextColor="White"
+                                WidthRequest="72"
+                                HeightRequest="72"
+                                CornerRadius="36"
+                                HorizontalOptions="Center"
+                                Clicked="OnHuellaClicked" />
+
+                        <Button Grid.Row="3" Grid.Column="1"
+                                Text="0"
+                                FontSize="22"
+                                FontAttributes="Bold"
+                                WidthRequest="72"
+                                HeightRequest="72"
+                                CornerRadius="36"
+                                HorizontalOptions="Center"
+                                Clicked="OnNumeroPinClicked"
+                                CommandParameter="0" />
+
+                        <Button Grid.Row="3" Grid.Column="2"
+                                Text="⌫"
+                                FontSize="22"
+                                Padding="0"
+                                BackgroundColor="Gray"
+                                TextColor="White"
+                                WidthRequest="72"
+                                HeightRequest="72"
+                                CornerRadius="36"
+                                HorizontalOptions="Center"
+                                Clicked="OnBorrarPinClicked" />
+                    </Grid>
                 </VerticalStackLayout>
 
             </VerticalStackLayout>
