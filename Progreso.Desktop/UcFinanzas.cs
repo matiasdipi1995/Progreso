@@ -25,10 +25,12 @@ namespace Progreso.Desktop
         private NumericUpDown NumTnaControl => BuscarNumericUpDown("numTna", _fallbackNumTna);
         private NumericUpDown NumAporteSemanalControl => BuscarNumericUpDown("numAporteSemanal", _fallbackNumAporteSemanal);
 
+        private record DiaSemanaItem(DayOfWeek Valor, string Nombre);
+
         public UcFinanzas()
         {
             InitializeComponent();
-            ConfigurarCombosIniciales();
+            ConfigurarControlesIniciales();
         }
 
         public async Task InicializarAsync(LocalDatabaseService dbService, SesionLocalService sesionService)
@@ -49,10 +51,53 @@ namespace Progreso.Desktop
             return encontrados.OfType<NumericUpDown>().FirstOrDefault() ?? respaldo;
         }
 
-        private void ConfigurarCombosIniciales()
+        private void ConfigurarControlesIniciales()
         {
             cmbTipoMovimiento.DataSource = Enum.GetValues(typeof(TipoMovimiento));
-            cmbDiaRecordatorio.DataSource = Enum.GetValues(typeof(DayOfWeek));
+
+            var diasEnEspanol = new List<DiaSemanaItem>
+            {
+                new(DayOfWeek.Monday, "Lunes"),
+                new(DayOfWeek.Tuesday, "Martes"),
+                new(DayOfWeek.Wednesday, "Miércoles"),
+                new(DayOfWeek.Thursday, "Jueves"),
+                new(DayOfWeek.Friday, "Viernes"),
+                new(DayOfWeek.Saturday, "Sábado"),
+                new(DayOfWeek.Sunday, "Domingo")
+            };
+
+            cmbDiaRecordatorio.DisplayMember = nameof(DiaSemanaItem.Nombre);
+            cmbDiaRecordatorio.ValueMember = nameof(DiaSemanaItem.Valor);
+            cmbDiaRecordatorio.DataSource = diasEnEspanol;
+
+            numMontoMovimiento.Maximum = 100000000;
+            numMontoObjetivo.Maximum = 100000000;
+            NumAporteSemanalControl.Maximum = 100000000;
+            NumTnaControl.Maximum = 500;
+
+            ConfigurarGrilla(dgvBilleteras);
+            ConfigurarGrilla(dgvMovimientos);
+            ConfigurarGrilla(dgvMetas);
+
+            btnVerBilletera.Click -= btnVerBilletera_Click;
+            btnVerBilletera.Click += btnVerBilletera_Click;
+
+            btnEliminarBilletera.Click -= btnEliminarBilletera_Click;
+            btnEliminarBilletera.Click += btnEliminarBilletera_Click;
+
+            btnEliminarMeta.Click -= btnEliminarMeta_Click;
+            btnEliminarMeta.Click += btnEliminarMeta_Click;
+        }
+
+        private static void ConfigurarGrilla(DataGridView dgv)
+        {
+            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgv.RowHeadersVisible = false;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.MultiSelect = false;
+            dgv.ReadOnly = true;
+            dgv.AllowUserToAddRows = false;
+            dgv.AllowUserToDeleteRows = false;
         }
 
         public async Task RefrescarTodoAsync()
@@ -62,41 +107,76 @@ namespace Progreso.Desktop
                 return;
 
             Guid usuarioId = sesion.UsuarioId;
-            Guid? billeteraSeleccionadaId = (cmbBilleteras.SelectedItem as Billetera)?.Id;
+            Guid? billeteraSeleccionadaId = ObtenerBilleteraActual()?.Id;
 
             _billeteras = await _repoBilleteras.ObtenerActivosAsync(usuarioId);
             _movimientos = await _repoMovimientos.ObtenerActivosAsync(usuarioId);
             _metas = await _repoMetas.ObtenerActivosAsync(usuarioId);
 
-            cmbBilleteras.DisplayMember = nameof(Billetera.Nombre);
-            cmbBilleteras.ValueMember = nameof(Billetera.Id);
-            cmbBilleteras.DataSource = null;
-            cmbBilleteras.DataSource = _billeteras;
-
-            if (billeteraSeleccionadaId.HasValue)
-            {
-                var previa = _billeteras.FirstOrDefault(b => b.Id == billeteraSeleccionadaId.Value);
-                if (previa is not null)
-                    cmbBilleteras.SelectedItem = previa;
-            }
-
-            ActualizarVistaBilletera();
+            ActualizarGrillaBilleteras(billeteraSeleccionadaId);
+            ActualizarVistaMovimientos();
             ActualizarVistaMetas();
         }
 
-        private Billetera? ObtenerBilleteraActual() => cmbBilleteras.SelectedItem as Billetera;
+        private void ActualizarGrillaBilleteras(Guid? billeteraSeleccionadaId)
+        {
+            var filas = _billeteras.Select(b =>
+            {
+                var movs = _movimientos.Where(m => m.BilleteraId == b.Id).ToList();
+                var resumen = _calculadora.CalcularEstadoBilletera(b, movs, DateTime.UtcNow);
 
-        private void cmbBilleteras_SelectedIndexChanged(object? sender, EventArgs e)
+                return new
+                {
+                    b.Id,
+                    b.Nombre,
+                    TNA = $"{b.TnaPorcentaje:N1}%",
+                    Capital = $"${resumen.SaldoCapital:N2}",
+                    Total = $"${resumen.SaldoTotal:N2}"
+                };
+            }).ToList();
+
+            dgvBilleteras.DataSource = filas;
+
+            if (dgvBilleteras.Columns["Id"] is not null)
+                dgvBilleteras.Columns["Id"].Visible = false;
+
+            if (billeteraSeleccionadaId.HasValue)
+            {
+                foreach (DataGridViewRow fila in dgvBilleteras.Rows)
+                {
+                    if (fila.Cells["Id"]?.Value is Guid id && id == billeteraSeleccionadaId.Value)
+                    {
+                        fila.Selected = true;
+                        dgvBilleteras.CurrentCell = fila.Cells["Nombre"];
+                        break;
+                    }
+                }
+            }
+        }
+
+        private Billetera? ObtenerBilleteraActual()
+        {
+            if (dgvBilleteras.CurrentRow?.Cells["Id"]?.Value is Guid id)
+                return _billeteras.FirstOrDefault(b => b.Id == id);
+
+            return null;
+        }
+
+        private void btnVerBilletera_Click(object? sender, EventArgs e)
         {
             var billetera = ObtenerBilleteraActual();
-            var numTnaCtrl = NumTnaControl;
-
-            if (billetera is not null)
+            if (billetera is null)
             {
-                txtNombreBilletera.Text = billetera.Nombre;
-                numTnaCtrl.Value = Math.Clamp(billetera.TnaPorcentaje, numTnaCtrl.Minimum, numTnaCtrl.Maximum);
+                MessageBox.Show("Seleccioná una billetera de la tabla primero.", "Billetera requerida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            ActualizarVistaBilletera();
+
+            txtNombreBilletera.Text = billetera.Nombre;
+            var numTnaCtrl = NumTnaControl;
+            numTnaCtrl.Value = Math.Clamp(billetera.TnaPorcentaje, numTnaCtrl.Minimum, numTnaCtrl.Maximum);
+
+            ActualizarVistaMovimientos();
         }
 
         private async void btnGuardarBilletera_Click(object? sender, EventArgs e)
@@ -124,8 +204,28 @@ namespace Progreso.Desktop
             billetera.TnaPorcentaje = NumTnaControl.Value;
 
             await _repoBilleteras.GuardarAsync(billetera, sesion.UsuarioId);
+            txtNombreBilletera.Clear();
+            NumTnaControl.Value = 0;
+
             await RefrescarTodoAsync();
-            cmbBilleteras.SelectedItem = _billeteras.FirstOrDefault(b => b.Id == billetera.Id);
+        }
+
+        private async void btnEliminarBilletera_Click(object? sender, EventArgs e)
+        {
+            var sesion = _sesionService?.CargarSesion();
+            var billetera = ObtenerBilleteraActual();
+            if (sesion is null || _repoBilleteras is null || billetera is null) return;
+
+            var confirmar = MessageBox.Show(
+                $"¿Seguro que querés eliminar la billetera '{billetera.Nombre}'?",
+                "Confirmar eliminación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirmar != DialogResult.Yes) return;
+
+            await _repoBilleteras.EliminarLogicoAsync(billetera.Id, sesion.UsuarioId);
+            await RefrescarTodoAsync();
         }
 
         private async void btnAgregarMovimiento_Click(object? sender, EventArgs e)
@@ -136,7 +236,7 @@ namespace Progreso.Desktop
 
             if (billetera is null)
             {
-                MessageBox.Show("Primero seleccioná o creá una billetera.", "Billetera requerida",
+                MessageBox.Show("Primero seleccioná una billetera en la tabla.", "Billetera requerida",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -169,12 +269,11 @@ namespace Progreso.Desktop
             await RefrescarTodoAsync();
         }
 
-        private void ActualizarVistaBilletera()
+        private void ActualizarVistaMovimientos()
         {
             var billetera = ObtenerBilleteraActual();
             if (billetera is null)
             {
-                lblResumenBilletera.Text = "Sin billetera seleccionada";
                 dgvMovimientos.DataSource = null;
                 return;
             }
@@ -184,26 +283,12 @@ namespace Progreso.Desktop
                 .OrderByDescending(m => m.FechaMovimientoUtc)
                 .ToList();
 
-            ResumenBilletera resumen = _calculadora.CalcularEstadoBilletera(
-                billetera,
-                movsBilletera,
-                DateTime.UtcNow);
-
-            lblResumenBilletera.Text =
-                $"{billetera.Nombre} (TNA {billetera.TnaPorcentaje:N1}%) | " +
-                $"Capital: ${resumen.SaldoCapital:N2} | " +
-                $"Intereses: ${resumen.InteresesAcumulados:N2} | " +
-                $"Total: ${resumen.SaldoTotal:N2}";
-
             dgvMovimientos.DataSource = movsBilletera.Select(m => new
             {
                 Fecha = m.FechaMovimientoUtc.ToLocalTime().ToString("dd/MM/yyyy"),
                 Tipo = m.Tipo.ToString(),
                 Monto = $"${m.Monto:N2}",
-                m.Descripcion,
-                Carencia = m.Tipo == TipoMovimiento.Ingreso && (DateTime.UtcNow.Date - m.FechaMovimientoUtc.Date).TotalDays < 3
-                    ? "En carencia (3d)"
-                    : "Activo"
+                Descripcion = m.Descripcion
             }).ToList();
         }
 
@@ -223,10 +308,14 @@ namespace Progreso.Desktop
 
             if (billetera is null)
             {
-                MessageBox.Show("Seleccioná una billetera asociada para la meta.", "Billetera requerida",
+                MessageBox.Show("Seleccioná una billetera asociada en la tabla de billeteras.", "Billetera requerida",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
+            var diaSeleccionado = cmbDiaRecordatorio.SelectedItem is DiaSemanaItem item
+                ? item.Valor
+                : DayOfWeek.Friday;
 
             var meta = new MetaAhorro
             {
@@ -234,7 +323,7 @@ namespace Progreso.Desktop
                 MontoObjetivo = numMontoObjetivo.Value,
                 BilleteraAsociadaId = billetera.Id,
                 AporteSemanalComprometido = NumAporteSemanalControl.Value,
-                DiaRecordatorio = (DayOfWeek)(cmbDiaRecordatorio.SelectedItem ?? DayOfWeek.Friday)
+                DiaRecordatorio = diaSeleccionado
             };
 
             await _repoMetas.GuardarAsync(meta, sesion.UsuarioId);
@@ -249,11 +338,21 @@ namespace Progreso.Desktop
         {
             var sesion = _sesionService?.CargarSesion();
             if (sesion is null || _repoMovimientos is null || _repoMetas is null) return;
-            if (dgvMetas.CurrentRow?.DataBoundItem is null) return;
 
-            string? nombreSeleccionado = dgvMetas.CurrentRow.Cells["Meta"]?.Value?.ToString();
-            var meta = _metas.FirstOrDefault(m => m.Nombre == nombreSeleccionado);
-            if (meta is null || meta.AporteSemanalComprometido <= 0) return;
+            var meta = ObtenerMetaSeleccionada();
+            if (meta is null)
+            {
+                MessageBox.Show("Seleccioná una meta de la tabla.", "Meta requerida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (meta.AporteSemanalComprometido <= 0)
+            {
+                MessageBox.Show("Esta meta no tiene configurado un aporte semanal mayor a cero.", "Sin aporte semanal",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             var movAporte = new MovimientoBilletera
             {
@@ -273,6 +372,39 @@ namespace Progreso.Desktop
             await RefrescarTodoAsync();
             MessageBox.Show($"Se sumaron ${meta.AporteSemanalComprometido:N2} a la meta '{meta.Nombre}'.",
                 "Hábito semanal cumplido", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private async void btnEliminarMeta_Click(object? sender, EventArgs e)
+        {
+            var sesion = _sesionService?.CargarSesion();
+            if (sesion is null || _repoMetas is null) return;
+
+            var meta = ObtenerMetaSeleccionada();
+            if (meta is null)
+            {
+                MessageBox.Show("Seleccioná una meta de la tabla para eliminar.", "Meta requerida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var confirmar = MessageBox.Show(
+                $"¿Seguro que querés eliminar la meta '{meta.Nombre}'?",
+                "Confirmar eliminación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirmar != DialogResult.Yes) return;
+
+            await _repoMetas.EliminarLogicoAsync(meta.Id, sesion.UsuarioId);
+            await RefrescarTodoAsync();
+        }
+
+        private MetaAhorro? ObtenerMetaSeleccionada()
+        {
+            if (dgvMetas.CurrentRow?.Cells["Meta"]?.Value is not string nombreSeleccionado)
+                return _metas.FirstOrDefault();
+
+            return _metas.FirstOrDefault(m => m.Nombre == nombreSeleccionado) ?? _metas.FirstOrDefault();
         }
 
         private void ActualizarVistaMetas()
@@ -314,34 +446,6 @@ namespace Progreso.Desktop
             }
 
             dgvMetas.DataSource = filas;
-
-            if (_metas.Count > 0)
-            {
-                var primera = _metas.First();
-                var bill = _billeteras.FirstOrDefault(b => b.Id == primera.BilleteraAsociadaId);
-                decimal acum = _movimientos
-                    .Where(m => m.MetaAhorroId == primera.Id && m.Tipo == TipoMovimiento.Ingreso)
-                    .Sum(m => m.Monto);
-
-                int prog = metaPorcentajeInt(acum, primera.MontoObjetivo);
-                prgMetaSeleccionada.Value = Math.Clamp(prog, prgMetaSeleccionada.Minimum, prgMetaSeleccionada.Maximum);
-
-                var (sem, fechaEst) = _calculadora.ProyectarMeta(acum, primera.MontoObjetivo, primera.AporteSemanalComprometido, bill?.TnaPorcentaje ?? 0m);
-                lblDetalleMeta.Text = sem >= 0
-                    ? $"{primera.Nombre}: ${acum:N2} / ${primera.MontoObjetivo:N2} | Faltan {sem} semanas (~{fechaEst:dd/MM/yyyy})"
-                    : $"{primera.Nombre}: ${acum:N2} / ${primera.MontoObjetivo:N2} | Configurá aporte semanal o TNA";
-            }
-            else
-            {
-                prgMetaSeleccionada.Value = 0;
-                lblDetalleMeta.Text = "Aún no creaste metas de ahorro.";
-            }
-        }
-
-        private static int metaPorcentajeInt(decimal actual, decimal objetivo)
-        {
-            if (objetivo <= 0) return 100;
-            return (int)Math.Round(Math.Clamp((actual / objetivo) * 100m, 0m, 100m));
         }
     }
 }

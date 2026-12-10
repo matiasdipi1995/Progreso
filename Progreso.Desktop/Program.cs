@@ -5,7 +5,7 @@ namespace Progreso.Desktop;
 
 internal static class Program
 {
-    private const string ApiBaseUrl = "https://localhost:7026";
+    private const string ApiBaseUrl = "https://progreso-api.onrender.com";
 
     [STAThread]
     private static void Main()

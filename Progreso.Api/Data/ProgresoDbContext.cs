@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Progreso.Core.Models;
 
 namespace Progreso.Api.Data;
@@ -27,6 +28,15 @@ public class ProgresoDbContext : DbContext
     public DbSet<RegistroPeso> RegistrosPeso => Set<RegistroPeso>();
     public DbSet<RegistroHabitoTiempo> RegistrosHabitoTiempo => Set<RegistroHabitoTiempo>();
     public DbSet<LibroLectura> LibrosLectura => Set<LibroLectura>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>()
+            .HaveConversion<UtcDateTimeConverter>();
+
+        configurationBuilder.Properties<DateTime?>()
+            .HaveConversion<NullableUtcDateTimeConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -64,5 +74,27 @@ public class ProgresoDbContext : DbContext
             // Ignoramos el flag local de SQLite en PostgreSQL para no ensuciar la tabla de la nube
             entity.Ignore(e => e.PendienteSincronizacion);
         });
+    }
+
+    private sealed class UtcDateTimeConverter : ValueConverter<DateTime, DateTime>
+    {
+        public UtcDateTimeConverter()
+            : base(
+                v => v.Kind == DateTimeKind.Utc ? v : DateTime.SpecifyKind(v, DateTimeKind.Utc),
+                v => DateTime.SpecifyKind(v, DateTimeKind.Utc))
+        {
+        }
+    }
+
+    private sealed class NullableUtcDateTimeConverter : ValueConverter<DateTime?, DateTime?>
+    {
+        public NullableUtcDateTimeConverter()
+            : base(
+                v => v.HasValue
+                    ? (v.Value.Kind == DateTimeKind.Utc ? v.Value : DateTime.SpecifyKind(v.Value, DateTimeKind.Utc))
+                    : null,
+                v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : null)
+        {
+        }
     }
 }

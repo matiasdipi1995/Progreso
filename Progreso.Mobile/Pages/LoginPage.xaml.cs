@@ -1,3 +1,4 @@
+using Progreso.Core.Models;
 using Progreso.Mobile.Services;
 
 namespace Progreso.Mobile.Pages;
@@ -37,6 +38,15 @@ public partial class LoginPage : ContentPage
         }
     }
 
+    private void MostrarCarga(bool cargando, string mensaje = "Verificando identidad...")
+    {
+        LblEstadoCarga.Text = mensaje;
+        IndicadorCarga.IsRunning = cargando;
+        PanelCargando.IsVisible = cargando;
+        PanelLogin.IsEnabled = !cargando;
+        PanelDesbloqueo.IsEnabled = !cargando;
+    }
+
     private async void OnLoginClicked(object? sender, EventArgs e)
     {
         string email = EntryEmail.Text?.Trim() ?? string.Empty;
@@ -48,7 +58,20 @@ public partial class LoginPage : ContentPage
             return;
         }
 
-        var (ok, auth, error) = await _api.LoginAsync(email, pass);
+        bool ok;
+        AuthResponse? auth;
+        string error;
+
+        try
+        {
+            MostrarCarga(true, "Verificando identidad...");
+            (ok, auth, error) = await _api.LoginAsync(email, pass);
+        }
+        finally
+        {
+            MostrarCarga(false);
+        }
+
         if (!ok || auth is null)
         {
             await DisplayAlertAsync("Error", error, "OK");
@@ -77,7 +100,19 @@ public partial class LoginPage : ContentPage
         string email = EntryEmail.Text?.Trim() ?? string.Empty;
         string pass = EntryPassword.Text ?? string.Empty;
 
-        var (ok, msg) = await _api.RegistrarAsync(email, pass);
+        bool ok;
+        string msg;
+
+        try
+        {
+            MostrarCarga(true, "Creando cuenta...");
+            (ok, msg) = await _api.RegistrarAsync(email, pass);
+        }
+        finally
+        {
+            MostrarCarga(false);
+        }
+
         await DisplayAlertAsync(ok ? "Registro iniciado" : "Error", msg, "OK");
     }
 
@@ -86,7 +121,19 @@ public partial class LoginPage : ContentPage
         string email = EntryEmail.Text?.Trim() ?? string.Empty;
         string codigo = EntryCodigo.Text?.Trim() ?? string.Empty;
 
-        var (ok, msg) = await _api.VerificarEmailAsync(email, codigo);
+        bool ok;
+        string msg;
+
+        try
+        {
+            MostrarCarga(true, "Verificando código...");
+            (ok, msg) = await _api.VerificarEmailAsync(email, codigo);
+        }
+        finally
+        {
+            MostrarCarga(false);
+        }
+
         await DisplayAlertAsync(ok ? "Email verificado" : "Error", msg, "OK");
     }
 

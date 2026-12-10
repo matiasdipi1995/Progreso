@@ -7,8 +7,7 @@ namespace Progreso.Mobile;
 
 public static class MauiProgram
 {
-    // Reemplazá por la IP de tu PC en red local (ej: http://192.168.1.50:5098) o tu URL de Render
-    private const string ApiBaseUrl = "http://192.168.1.50:5098";
+    private const string ApiBaseUrl = "https://progreso-api.onrender.com";
 
     public static MauiApp CreateMauiApp()
     {

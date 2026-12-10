@@ -3,12 +3,30 @@
     x:Class="Progreso.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Progreso.Mobile"
-    Title="Progreso.Mobile">
+    xmlns:pages="clr-namespace:Progreso.Mobile.Pages"
+    Title="Progreso"
+    Shell.FlyoutBehavior="Disabled">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent
+            Title="Finanzas"
+            Route="FinanzasPage"
+            ContentTemplate="{DataTemplate pages:FinanzasPage}" />
+
+        <ShellContent
+            Title="Productividad"
+            Route="ProductividadPage"
+            ContentTemplate="{DataTemplate pages:ProductividadPage}" />
+
+        <ShellContent
+            Title="Salud"
+            Route="SaludPage"
+            ContentTemplate="{DataTemplate pages:SaludPage}" />
+
+        <ShellContent
+            Title="Config"
+            Route="ConfiguracionPage"
+            ContentTemplate="{DataTemplate pages:ConfiguracionPage}" />
+    </TabBar>
 
 </Shell>

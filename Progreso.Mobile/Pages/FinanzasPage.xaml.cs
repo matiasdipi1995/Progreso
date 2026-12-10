@@ -20,6 +20,21 @@ public partial class FinanzasPage : ContentPage
     private List<Billetera> _billeteras = new();
     private List<MovimientoBilletera> _movimientos = new();
     private List<MetaAhorro> _metas = new();
+    private Guid? _metaSeleccionadaId;
+
+    private record DiaSemanaItem(DayOfWeek Valor, string Nombre);
+    private record MetaItemUi(Guid Id, string Resumen);
+
+    private readonly List<DiaSemanaItem> _diasEspanol = new()
+    {
+        new(DayOfWeek.Monday, "Lunes"),
+        new(DayOfWeek.Tuesday, "Martes"),
+        new(DayOfWeek.Wednesday, "Miércoles"),
+        new(DayOfWeek.Thursday, "Jueves"),
+        new(DayOfWeek.Friday, "Viernes"),
+        new(DayOfWeek.Saturday, "Sábado"),
+        new(DayOfWeek.Sunday, "Domingo")
+    };
 
     public FinanzasPage(
         LocalDatabaseService db,
@@ -38,8 +53,8 @@ public partial class FinanzasPage : ContentPage
         PickerTipoMovimiento.ItemsSource = Enum.GetNames(typeof(TipoMovimiento));
         PickerTipoMovimiento.SelectedIndex = 0;
 
-        PickerDiaRecordatorio.ItemsSource = Enum.GetNames(typeof(DayOfWeek));
-        PickerDiaRecordatorio.SelectedIndex = (int)DayOfWeek.Friday;
+        PickerDiaRecordatorio.ItemsSource = _diasEspanol.Select(d => d.Nombre).ToList();
+        PickerDiaRecordatorio.SelectedIndex = 4; // Viernes
     }
 
     protected override async void OnAppearing()
@@ -53,33 +68,59 @@ public partial class FinanzasPage : ContentPage
         if (!_session.UsuarioId.HasValue) return;
         Guid uid = _session.UsuarioId.Value;
 
+        Guid? prevMovId = ObtenerBilleteraDePicker(PickerBilleteraMov)?.Id;
+        Guid? prevMetaId = ObtenerBilleteraDePicker(PickerBilleteraMeta)?.Id;
+
         _billeteras = await _repoBilleteras.ObtenerActivosAsync(uid);
         _movimientos = await _repoMovimientos.ObtenerActivosAsync(uid);
         _metas = await _repoMetas.ObtenerActivosAsync(uid);
 
-        PickerBilleteras.ItemsSource = _billeteras.Select(b => b.Nombre).ToList();
-        if (_billeteras.Count > 0 && PickerBilleteras.SelectedIndex < 0)
-            PickerBilleteras.SelectedIndex = 0;
+        var nombres = _billeteras.Select(b => b.Nombre).ToList();
 
-        ActualizarBilleteraSeleccionada();
+        CargarPickerBilleteras(PickerBilleteraMov, nombres, prevMovId);
+        CargarPickerBilleteras(PickerBilleteraMeta, nombres, prevMetaId);
+        PickerEliminarBilletera.ItemsSource = nombres;
+
+        ActualizarBilleteraMovSeleccionada();
         ActualizarMetas();
     }
 
-    private Billetera? ObtenerBilleteraActual()
+    private void CargarPickerBilleteras(Picker picker, List<string> nombres, Guid? idPrevio)
     {
-        int idx = PickerBilleteras.SelectedIndex;
+        picker.ItemsSource = nombres;
+        if (_billeteras.Count == 0)
+        {
+            picker.SelectedIndex = -1;
+            return;
+        }
+
+        int idx = idPrevio.HasValue ? _billeteras.FindIndex(b => b.Id == idPrevio.Value) : 0;
+        picker.SelectedIndex = idx >= 0 ? idx : 0;
+    }
+
+    private Billetera? ObtenerBilleteraDePicker(Picker picker)
+    {
+        int idx = picker.SelectedIndex;
         return (idx >= 0 && idx < _billeteras.Count) ? _billeteras[idx] : null;
     }
 
-    private void OnBilleteraChanged(object? sender, EventArgs e)
+    private void OnBilleteraMovChanged(object? sender, EventArgs e)
     {
-        var b = ObtenerBilleteraActual();
-        if (b is not null)
-        {
-            EntryNombreBilletera.Text = b.Nombre;
-            EntryTna.Text = b.TnaPorcentaje.ToString(CultureInfo.InvariantCulture);
-        }
-        ActualizarBilleteraSeleccionada();
+        ActualizarBilleteraMovSeleccionada();
+    }
+
+    // ==================== MODAL BILLETERAS ====================
+
+    private void OnAbrirModalBilleteraClicked(object? sender, EventArgs e)
+    {
+        EntryNombreBilletera.Text = string.Empty;
+        EntryTna.Text = string.Empty;
+        ModalBilletera.IsVisible = true;
+    }
+
+    private void OnCerrarModalBilleteraClicked(object? sender, EventArgs e)
+    {
+        ModalBilletera.IsVisible = false;
     }
 
     private async void OnGuardarBilleteraClicked(object? sender, EventArgs e)
@@ -94,24 +135,51 @@ public partial class FinanzasPage : ContentPage
 
         decimal.TryParse(EntryTna.Text?.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal tna);
 
-        var actual = ObtenerBilleteraActual();
-        if (actual is null || !string.Equals(actual.Nombre, nombre, StringComparison.OrdinalIgnoreCase))
-            actual = new Billetera();
+        var existente = _billeteras.FirstOrDefault(b =>
+            string.Equals(b.Nombre, nombre, StringComparison.OrdinalIgnoreCase));
 
-        actual.Nombre = nombre;
-        actual.TnaPorcentaje = Math.Max(0, tna);
+        bool esActualizacion = existente is not null;
+        var billetera = existente ?? new Billetera();
+        billetera.Nombre = nombre;
+        billetera.TnaPorcentaje = Math.Max(0, tna);
 
-        await _repoBilleteras.GuardarAsync(actual, _session.UsuarioId.Value);
+        await _repoBilleteras.GuardarAsync(billetera, _session.UsuarioId.Value);
+        ModalBilletera.IsVisible = false;
         await RefrescarTodoAsync();
+
+        await DisplayAlertAsync(
+            esActualizacion ? "Billetera actualizada" : "Billetera guardada",
+            $"Se guardó '{billetera.Nombre}' (TNA {billetera.TnaPorcentaje:N1}%).",
+            "OK");
     }
+
+    private async void OnEliminarBilleteraClicked(object? sender, EventArgs e)
+    {
+        if (!_session.UsuarioId.HasValue) return;
+        var b = ObtenerBilleteraDePicker(PickerEliminarBilletera);
+        if (b is null)
+        {
+            await DisplayAlertAsync("Billetera requerida", "Seleccioná una billetera para eliminar.", "OK");
+            return;
+        }
+
+        bool confirmar = await DisplayAlertAsync("Confirmar", $"¿Eliminar la billetera '{b.Nombre}'?", "Sí", "No");
+        if (!confirmar) return;
+
+        await _repoBilleteras.EliminarLogicoAsync(b.Id, _session.UsuarioId.Value);
+        await RefrescarTodoAsync();
+        await DisplayAlertAsync("Eliminada", $"Se eliminó '{b.Nombre}'.", "OK");
+    }
+
+    // ==================== MOVIMIENTOS ====================
 
     private async void OnAgregarMovimientoClicked(object? sender, EventArgs e)
     {
         if (!_session.UsuarioId.HasValue) return;
-        var b = ObtenerBilleteraActual();
+        var b = ObtenerBilleteraDePicker(PickerBilleteraMov);
         if (b is null)
         {
-            await DisplayAlertAsync("Billetera requerida", "Creá o seleccioná una billetera.", "OK");
+            await DisplayAlertAsync("Billetera requerida", "Creá o seleccioná una billetera primero.", "OK");
             return;
         }
 
@@ -122,27 +190,31 @@ public partial class FinanzasPage : ContentPage
         }
 
         var tipo = Enum.Parse<TipoMovimiento>(PickerTipoMovimiento.SelectedItem?.ToString() ?? nameof(TipoMovimiento.Ingreso));
+        DateTime fecha = (DateMovimiento.Date ?? DateTime.Today).Date;
+
         var mov = new MovimientoBilletera
         {
             BilleteraId = b.Id,
             Tipo = tipo,
             Monto = monto,
             Descripcion = string.IsNullOrWhiteSpace(EntryDescMovimiento.Text) ? tipo.ToString() : EntryDescMovimiento.Text.Trim(),
-            FechaMovimientoUtc = DateTime.SpecifyKind(DateMovimiento.Date.Value.Date, DateTimeKind.Utc)
+            FechaMovimientoUtc = DateTime.SpecifyKind(fecha, DateTimeKind.Utc)
         };
 
         await _repoMovimientos.GuardarAsync(mov, _session.UsuarioId.Value);
         EntryMontoMovimiento.Text = string.Empty;
         EntryDescMovimiento.Text = string.Empty;
         await RefrescarTodoAsync();
+
+        await DisplayAlertAsync("Movimiento guardado", $"Se registró {tipo} de ${monto:N2} en '{b.Nombre}'.", "OK");
     }
 
-    private void ActualizarBilleteraSeleccionada()
+    private void ActualizarBilleteraMovSeleccionada()
     {
-        var b = ObtenerBilleteraActual();
+        var b = ObtenerBilleteraDePicker(PickerBilleteraMov);
         if (b is null)
         {
-            LblResumenBilletera.Text = "Sin billetera seleccionada";
+            LblResumenBilletera.Text = "Sin billetera seleccionada (creá una abajo).";
             CvMovimientos.ItemsSource = null;
             return;
         }
@@ -154,7 +226,7 @@ public partial class FinanzasPage : ContentPage
 
         var res = _calc.CalcularEstadoBilletera(b, movs, DateTime.UtcNow);
         LblResumenBilletera.Text =
-            $"{b.Nombre} (TNA {b.TnaPorcentaje:N1}%) | Capital: ${res.SaldoCapital:N2} | Int: ${res.InteresesAcumulados:N2} | Total: ${res.SaldoTotal:N2}";
+            $"{b.Nombre} (TNA {b.TnaPorcentaje:N1}%) | Capital: ${res.SaldoCapital:N2} | Total: ${res.SaldoTotal:N2}";
 
         CvMovimientos.ItemsSource = movs.Select(m => new
         {
@@ -162,13 +234,15 @@ public partial class FinanzasPage : ContentPage
         }).ToList();
     }
 
+    // ==================== METAS DE AHORRO ====================
+
     private async void OnCrearMetaClicked(object? sender, EventArgs e)
     {
         if (!_session.UsuarioId.HasValue) return;
-        var b = ObtenerBilleteraActual();
+        var b = ObtenerBilleteraDePicker(PickerBilleteraMeta);
         if (b is null)
         {
-            await DisplayAlertAsync("Billetera requerida", "Seleccioná una billetera asociada.", "OK");
+            await DisplayAlertAsync("Billetera requerida", "Seleccioná una billetera asociada para la meta.", "OK");
             return;
         }
 
@@ -182,7 +256,11 @@ public partial class FinanzasPage : ContentPage
             return;
         }
 
-        var dia = Enum.Parse<DayOfWeek>(PickerDiaRecordatorio.SelectedItem?.ToString() ?? nameof(DayOfWeek.Friday));
+        int diaIdx = PickerDiaRecordatorio.SelectedIndex;
+        DayOfWeek dia = (diaIdx >= 0 && diaIdx < _diasEspanol.Count)
+            ? _diasEspanol[diaIdx].Valor
+            : DayOfWeek.Friday;
+
         var meta = new MetaAhorro
         {
             Nombre = nombre,
@@ -201,13 +279,29 @@ public partial class FinanzasPage : ContentPage
         EntryMontoObjetivo.Text = string.Empty;
         EntryAporteSemanal.Text = string.Empty;
         await RefrescarTodoAsync();
+
+        await DisplayAlertAsync("Meta creada", $"Se creó '{meta.Nombre}' asociada a '{b.Nombre}'.", "OK");
+    }
+
+    private void OnMetaSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is MetaItemUi item)
+        {
+            _metaSeleccionadaId = item.Id;
+            ActualizarDetalleMetaSeleccionada();
+        }
     }
 
     private async void OnCumplirSemanalClicked(object? sender, EventArgs e)
     {
         if (!_session.UsuarioId.HasValue || _metas.Count == 0) return;
-        var meta = _metas.First();
-        if (meta.AporteSemanalComprometido <= 0) return;
+
+        var meta = _metas.FirstOrDefault(m => m.Id == _metaSeleccionadaId) ?? _metas.First();
+        if (meta.AporteSemanalComprometido <= 0)
+        {
+            await DisplayAlertAsync("Sin aporte", "Esta meta no tiene configurado un aporte semanal mayor a cero.", "OK");
+            return;
+        }
 
         var mov = new MovimientoBilletera
         {
@@ -223,11 +317,13 @@ public partial class FinanzasPage : ContentPage
         await _repoMovimientos.GuardarAsync(mov, _session.UsuarioId.Value);
         await _repoMetas.GuardarAsync(meta, _session.UsuarioId.Value);
         await RefrescarTodoAsync();
+
+        await DisplayAlertAsync("Aporte registrado", $"Se sumaron ${meta.AporteSemanalComprometido:N2} a '{meta.Nombre}'.", "OK");
     }
 
     private void ActualizarMetas()
     {
-        var items = new List<object>();
+        var items = new List<MetaItemUi>();
         foreach (var m in _metas)
         {
             decimal acum = _movimientos
@@ -238,24 +334,25 @@ public partial class FinanzasPage : ContentPage
             var (semanas, fechaEst) = _calc.ProyectarMeta(acum, m.MontoObjetivo, m.AporteSemanalComprometido, tna);
             string proy = semanas == 0 ? "¡Lista!" : semanas < 0 ? "Sin aporte" : $"{semanas} sem (~{fechaEst:dd/MM/yyyy})";
 
-            items.Add(new
-            {
-                Resumen = $"{m.Nombre}: ${acum:N0}/${m.MontoObjetivo:N0} - {proy}"
-            });
+            items.Add(new MetaItemUi(m.Id, $"{m.Nombre}: ${acum:N0}/${m.MontoObjetivo:N0} - {proy}"));
         }
 
         CvMetas.ItemsSource = items;
+        ActualizarDetalleMetaSeleccionada();
+    }
 
-        if (_metas.Count > 0)
+    private void ActualizarDetalleMetaSeleccionada()
+    {
+        var meta = _metas.FirstOrDefault(m => m.Id == _metaSeleccionadaId) ?? _metas.FirstOrDefault();
+        if (meta is not null)
         {
-            var primera = _metas.First();
             decimal acum = _movimientos
-                .Where(x => x.MetaAhorroId == primera.Id && x.Tipo == TipoMovimiento.Ingreso)
+                .Where(x => x.MetaAhorroId == meta.Id && x.Tipo == TipoMovimiento.Ingreso)
                 .Sum(x => x.Monto);
 
-            double prog = primera.MontoObjetivo <= 0 ? 1.0 : Math.Clamp((double)(acum / primera.MontoObjetivo), 0.0, 1.0);
+            double prog = meta.MontoObjetivo <= 0 ? 1.0 : Math.Clamp((double)(acum / meta.MontoObjetivo), 0.0, 1.0);
             ProgMeta.Progress = prog;
-            LblDetalleMeta.Text = $"{primera.Nombre}: ${acum:N2} de ${primera.MontoObjetivo:N2} ({prog * 100:N1}%)";
+            LblDetalleMeta.Text = $"{meta.Nombre}: ${acum:N2} de ${meta.MontoObjetivo:N2} ({prog * 100:N1}%)";
         }
         else
         {

@@ -28,16 +28,16 @@
         /// </summary>
         private void InitializeComponent()
         {
-            cmbBilleteras = new ComboBox();
-            label1 = new Label();
             txtNombreBilletera = new TextBox();
             label2 = new Label();
             numTna = new NumericUpDown();
             label3 = new Label();
             btnGuardarBilletera = new Button();
-            lblResumenBilletera = new Label();
             groupBox1 = new GroupBox();
+            dgvBilleteras = new DataGridView();
+            btnEliminarBilletera = new Button();
             groupBox2 = new GroupBox();
+            btnVerBilletera = new Button();
             dgvMovimientos = new DataGridView();
             btnAgregarMovimiento = new Button();
             label7 = new Label();
@@ -49,106 +49,79 @@
             label4 = new Label();
             cmbTipoMovimiento = new ComboBox();
             groupBox3 = new GroupBox();
+            btnEliminarMeta = new Button();
             dgvMetas = new DataGridView();
             btnCumplirSemanal = new Button();
             btnCrearMeta = new Button();
             label11 = new Label();
             cmbDiaRecordatorio = new ComboBox();
             label10 = new Label();
-            numAporteSemana = new NumericUpDown();
+            numAporteSemanal = new NumericUpDown();
             label9 = new Label();
             numMontoObjetivo = new NumericUpDown();
             label8 = new Label();
             txtNombreMeta = new TextBox();
-            prgMetaSeleccionada = new ProgressBar();
-            lblDetalleMeta = new Label();
             ((System.ComponentModel.ISupportInitialize)numTna).BeginInit();
             groupBox1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvBilleteras).BeginInit();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMovimientos).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numMontoMovimiento).BeginInit();
             groupBox3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMetas).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)numAporteSemana).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numAporteSemanal).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numMontoObjetivo).BeginInit();
             SuspendLayout();
             // 
-            // cmbBilleteras
-            // 
-            cmbBilleteras.FormattingEnabled = true;
-            cmbBilleteras.Location = new Point(85, 36);
-            cmbBilleteras.Name = "cmbBilleteras";
-            cmbBilleteras.Size = new Size(182, 33);
-            cmbBilleteras.TabIndex = 0;
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Location = new Point(6, 39);
-            label1.Name = "label1";
-            label1.Size = new Size(73, 25);
-            label1.TabIndex = 1;
-            label1.Text = "Billetera";
-            // 
             // txtNombreBilletera
             // 
-            txtNombreBilletera.Location = new Point(85, 92);
+            txtNombreBilletera.Location = new Point(197, 39);
             txtNombreBilletera.Name = "txtNombreBilletera";
-            txtNombreBilletera.Size = new Size(182, 31);
+            txtNombreBilletera.Size = new Size(258, 31);
             txtNombreBilletera.TabIndex = 2;
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(6, 92);
+            label2.Location = new Point(6, 39);
             label2.Name = "label2";
-            label2.Size = new Size(75, 25);
+            label2.Size = new Size(185, 25);
             label2.TabIndex = 3;
-            label2.Text = "nombre";
+            label2.Text = "nombre de la billetera";
             // 
             // numTna
             // 
             numTna.DecimalPlaces = 2;
-            numTna.Location = new Point(85, 139);
+            numTna.Location = new Point(197, 83);
             numTna.Maximum = new decimal(new int[] { 1316134911, 2328, 0, 0 });
             numTna.Name = "numTna";
-            numTna.Size = new Size(182, 31);
+            numTna.Size = new Size(258, 31);
             numTna.TabIndex = 4;
             // 
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(6, 141);
+            label3.Location = new Point(6, 83);
             label3.Name = "label3";
-            label3.Size = new Size(66, 25);
+            label3.Size = new Size(183, 25);
             label3.TabIndex = 5;
-            label3.Text = "Monto";
+            label3.Text = "TNA (%) interes Anual";
             // 
             // btnGuardarBilletera
             // 
-            btnGuardarBilletera.BackColor = Color.Blue;
-            btnGuardarBilletera.Location = new Point(6, 176);
+            btnGuardarBilletera.BackColor = Color.Lime;
+            btnGuardarBilletera.Location = new Point(162, 127);
             btnGuardarBilletera.Name = "btnGuardarBilletera";
-            btnGuardarBilletera.Size = new Size(261, 34);
+            btnGuardarBilletera.Size = new Size(293, 41);
             btnGuardarBilletera.TabIndex = 6;
             btnGuardarBilletera.Text = "Guardar Billetera";
             btnGuardarBilletera.UseVisualStyleBackColor = false;
             btnGuardarBilletera.Click += btnGuardarBilletera_Click;
             // 
-            // lblResumenBilletera
-            // 
-            lblResumenBilletera.AutoSize = true;
-            lblResumenBilletera.Location = new Point(6, 240);
-            lblResumenBilletera.Name = "lblResumenBilletera";
-            lblResumenBilletera.Size = new Size(150, 25);
-            lblResumenBilletera.TabIndex = 7;
-            lblResumenBilletera.Text = "Resumen Billetera";
-            // 
             // groupBox1
             // 
-            groupBox1.Controls.Add(label1);
-            groupBox1.Controls.Add(lblResumenBilletera);
-            groupBox1.Controls.Add(cmbBilleteras);
+            groupBox1.Controls.Add(dgvBilleteras);
+            groupBox1.Controls.Add(btnEliminarBilletera);
             groupBox1.Controls.Add(btnGuardarBilletera);
             groupBox1.Controls.Add(txtNombreBilletera);
             groupBox1.Controls.Add(label3);
@@ -156,13 +129,34 @@
             groupBox1.Controls.Add(numTna);
             groupBox1.Location = new Point(17, 26);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(300, 288);
+            groupBox1.Size = new Size(461, 874);
             groupBox1.TabIndex = 8;
             groupBox1.TabStop = false;
             groupBox1.Text = "Billeteras";
             // 
+            // dgvBilleteras
+            // 
+            dgvBilleteras.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvBilleteras.Location = new Point(6, 179);
+            dgvBilleteras.Name = "dgvBilleteras";
+            dgvBilleteras.RowHeadersWidth = 62;
+            dgvBilleteras.Size = new Size(449, 647);
+            dgvBilleteras.TabIndex = 9;
+            // 
+            // btnEliminarBilletera
+            // 
+            btnEliminarBilletera.BackColor = Color.FromArgb(255, 128, 128);
+            btnEliminarBilletera.Location = new Point(6, 130);
+            btnEliminarBilletera.Name = "btnEliminarBilletera";
+            btnEliminarBilletera.Size = new Size(150, 34);
+            btnEliminarBilletera.TabIndex = 8;
+            btnEliminarBilletera.Text = "Eliminar Billetera";
+            btnEliminarBilletera.UseVisualStyleBackColor = false;
+            btnEliminarBilletera.Click += btnEliminarBilletera_Click;
+            // 
             // groupBox2
             // 
+            groupBox2.Controls.Add(btnVerBilletera);
             groupBox2.Controls.Add(dgvMovimientos);
             groupBox2.Controls.Add(btnAgregarMovimiento);
             groupBox2.Controls.Add(label7);
@@ -173,28 +167,38 @@
             groupBox2.Controls.Add(numMontoMovimiento);
             groupBox2.Controls.Add(label4);
             groupBox2.Controls.Add(cmbTipoMovimiento);
-            groupBox2.Location = new Point(352, 26);
+            groupBox2.Location = new Point(496, 26);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(390, 532);
+            groupBox2.Size = new Size(597, 874);
             groupBox2.TabIndex = 9;
             groupBox2.TabStop = false;
             groupBox2.Text = "Movimientos";
             // 
+            // btnVerBilletera
+            // 
+            btnVerBilletera.BackColor = Color.FromArgb(128, 128, 255);
+            btnVerBilletera.Location = new Point(12, 187);
+            btnVerBilletera.Name = "btnVerBilletera";
+            btnVerBilletera.Size = new Size(282, 34);
+            btnVerBilletera.TabIndex = 10;
+            btnVerBilletera.Text = "btnVerBilletera";
+            btnVerBilletera.UseVisualStyleBackColor = false;
+            // 
             // dgvMovimientos
             // 
             dgvMovimientos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMovimientos.Location = new Point(12, 256);
+            dgvMovimientos.Location = new Point(12, 227);
             dgvMovimientos.Name = "dgvMovimientos";
             dgvMovimientos.RowHeadersWidth = 62;
-            dgvMovimientos.Size = new Size(372, 270);
+            dgvMovimientos.Size = new Size(579, 599);
             dgvMovimientos.TabIndex = 9;
             // 
             // btnAgregarMovimiento
             // 
             btnAgregarMovimiento.BackColor = Color.FromArgb(255, 255, 128);
-            btnAgregarMovimiento.Location = new Point(12, 216);
+            btnAgregarMovimiento.Location = new Point(300, 190);
             btnAgregarMovimiento.Name = "btnAgregarMovimiento";
-            btnAgregarMovimiento.Size = new Size(372, 34);
+            btnAgregarMovimiento.Size = new Size(291, 34);
             btnAgregarMovimiento.TabIndex = 8;
             btnAgregarMovimiento.Text = "Agregar Movimiento";
             btnAgregarMovimiento.UseVisualStyleBackColor = false;
@@ -203,7 +207,7 @@
             // label7
             // 
             label7.AutoSize = true;
-            label7.Location = new Point(6, 179);
+            label7.Location = new Point(12, 154);
             label7.Name = "label7";
             label7.Size = new Size(183, 25);
             label7.TabIndex = 7;
@@ -211,15 +215,15 @@
             // 
             // dtpFechaMovimiento
             // 
-            dtpFechaMovimiento.Location = new Point(195, 179);
+            dtpFechaMovimiento.Location = new Point(201, 148);
             dtpFechaMovimiento.Name = "dtpFechaMovimiento";
-            dtpFechaMovimiento.Size = new Size(189, 31);
+            dtpFechaMovimiento.Size = new Size(390, 31);
             dtpFechaMovimiento.TabIndex = 6;
             // 
             // label6
             // 
             label6.AutoSize = true;
-            label6.Location = new Point(6, 139);
+            label6.Location = new Point(12, 117);
             label6.Name = "label6";
             label6.Size = new Size(230, 25);
             label6.TabIndex = 5;
@@ -227,15 +231,15 @@
             // 
             // txtDescripcionMovimiento
             // 
-            txtDescripcionMovimiento.Location = new Point(242, 138);
+            txtDescripcionMovimiento.Location = new Point(242, 111);
             txtDescripcionMovimiento.Name = "txtDescripcionMovimiento";
-            txtDescripcionMovimiento.Size = new Size(142, 31);
+            txtDescripcionMovimiento.Size = new Size(349, 31);
             txtDescripcionMovimiento.TabIndex = 4;
             // 
             // label5
             // 
             label5.AutoSize = true;
-            label5.Location = new Point(6, 93);
+            label5.Location = new Point(12, 79);
             label5.Name = "label5";
             label5.Size = new Size(167, 25);
             label5.TabIndex = 3;
@@ -244,16 +248,16 @@
             // numMontoMovimiento
             // 
             numMontoMovimiento.DecimalPlaces = 2;
-            numMontoMovimiento.Location = new Point(185, 93);
+            numMontoMovimiento.Location = new Point(185, 77);
             numMontoMovimiento.Maximum = new decimal(new int[] { 1569325055, 23283064, 0, 0 });
             numMontoMovimiento.Name = "numMontoMovimiento";
-            numMontoMovimiento.Size = new Size(199, 31);
+            numMontoMovimiento.Size = new Size(406, 31);
             numMontoMovimiento.TabIndex = 2;
             // 
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(6, 42);
+            label4.Location = new Point(12, 42);
             label4.Name = "label4";
             label4.Size = new Size(173, 25);
             label4.TabIndex = 1;
@@ -264,28 +268,39 @@
             cmbTipoMovimiento.FormattingEnabled = true;
             cmbTipoMovimiento.Location = new Point(185, 39);
             cmbTipoMovimiento.Name = "cmbTipoMovimiento";
-            cmbTipoMovimiento.Size = new Size(199, 33);
+            cmbTipoMovimiento.Size = new Size(406, 33);
             cmbTipoMovimiento.TabIndex = 0;
             // 
             // groupBox3
             // 
+            groupBox3.Controls.Add(btnEliminarMeta);
             groupBox3.Controls.Add(dgvMetas);
             groupBox3.Controls.Add(btnCumplirSemanal);
             groupBox3.Controls.Add(btnCrearMeta);
             groupBox3.Controls.Add(label11);
             groupBox3.Controls.Add(cmbDiaRecordatorio);
             groupBox3.Controls.Add(label10);
-            groupBox3.Controls.Add(numAporteSemana);
+            groupBox3.Controls.Add(numAporteSemanal);
             groupBox3.Controls.Add(label9);
             groupBox3.Controls.Add(numMontoObjetivo);
             groupBox3.Controls.Add(label8);
             groupBox3.Controls.Add(txtNombreMeta);
-            groupBox3.Location = new Point(768, 26);
+            groupBox3.Location = new Point(1099, 29);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(495, 526);
+            groupBox3.Size = new Size(599, 874);
             groupBox3.TabIndex = 10;
             groupBox3.TabStop = false;
             groupBox3.Text = "metas";
+            // 
+            // btnEliminarMeta
+            // 
+            btnEliminarMeta.Location = new Point(11, 271);
+            btnEliminarMeta.Name = "btnEliminarMeta";
+            btnEliminarMeta.Size = new Size(139, 34);
+            btnEliminarMeta.TabIndex = 11;
+            btnEliminarMeta.Text = "Eliminar Meta";
+            btnEliminarMeta.UseVisualStyleBackColor = true;
+            btnEliminarMeta.Click += btnEliminarMeta_Click;
             // 
             // dgvMetas
             // 
@@ -293,15 +308,15 @@
             dgvMetas.Location = new Point(6, 311);
             dgvMetas.Name = "dgvMetas";
             dgvMetas.RowHeadersWidth = 62;
-            dgvMetas.Size = new Size(471, 209);
+            dgvMetas.Size = new Size(577, 515);
             dgvMetas.TabIndex = 10;
             // 
             // btnCumplirSemanal
             // 
             btnCumplirSemanal.BackColor = Color.Blue;
-            btnCumplirSemanal.Location = new Point(6, 271);
+            btnCumplirSemanal.Location = new Point(150, 271);
             btnCumplirSemanal.Name = "btnCumplirSemanal";
-            btnCumplirSemanal.Size = new Size(471, 34);
+            btnCumplirSemanal.Size = new Size(332, 34);
             btnCumplirSemanal.TabIndex = 9;
             btnCumplirSemanal.Text = "Cumplir la Semanal";
             btnCumplirSemanal.UseVisualStyleBackColor = false;
@@ -344,14 +359,14 @@
             label10.TabIndex = 5;
             label10.Text = "Aporte por Semana";
             // 
-            // numAporteSemana
+            // numAporteSemanal
             // 
-            numAporteSemana.DecimalPlaces = 2;
-            numAporteSemana.Location = new Point(178, 141);
-            numAporteSemana.Maximum = new decimal(new int[] { -1304428545, 434162106, 542, 0 });
-            numAporteSemana.Name = "numAporteSemana";
-            numAporteSemana.Size = new Size(299, 31);
-            numAporteSemana.TabIndex = 4;
+            numAporteSemanal.DecimalPlaces = 2;
+            numAporteSemanal.Location = new Point(178, 141);
+            numAporteSemanal.Maximum = new decimal(new int[] { -1304428545, 434162106, 542, 0 });
+            numAporteSemanal.Name = "numAporteSemanal";
+            numAporteSemanal.Size = new Size(299, 31);
+            numAporteSemanal.TabIndex = 4;
             // 
             // label9
             // 
@@ -387,36 +402,19 @@
             txtNombreMeta.Size = new Size(299, 31);
             txtNombreMeta.TabIndex = 0;
             // 
-            // prgMetaSeleccionada
-            // 
-            prgMetaSeleccionada.Location = new Point(23, 337);
-            prgMetaSeleccionada.Name = "prgMetaSeleccionada";
-            prgMetaSeleccionada.Size = new Size(294, 209);
-            prgMetaSeleccionada.TabIndex = 11;
-            // 
-            // lblDetalleMeta
-            // 
-            lblDetalleMeta.AutoSize = true;
-            lblDetalleMeta.Location = new Point(29, 573);
-            lblDetalleMeta.Name = "lblDetalleMeta";
-            lblDetalleMeta.Size = new Size(154, 25);
-            lblDetalleMeta.TabIndex = 12;
-            lblDetalleMeta.Text = "Detalle de la Meta";
-            // 
             // UcFinanzas
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(lblDetalleMeta);
-            Controls.Add(prgMetaSeleccionada);
             Controls.Add(groupBox3);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
             Name = "UcFinanzas";
-            Size = new Size(1280, 729);
+            Size = new Size(1701, 903);
             ((System.ComponentModel.ISupportInitialize)numTna).EndInit();
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvBilleteras).EndInit();
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMovimientos).EndInit();
@@ -424,22 +422,17 @@
             groupBox3.ResumeLayout(false);
             groupBox3.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMetas).EndInit();
-            ((System.ComponentModel.ISupportInitialize)numAporteSemana).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numAporteSemanal).EndInit();
             ((System.ComponentModel.ISupportInitialize)numMontoObjetivo).EndInit();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
-
-        private ComboBox cmbBilleteras;
-        private Label label1;
         private TextBox txtNombreBilletera;
         private Label label2;
         private NumericUpDown numTna;
         private Label label3;
         private Button btnGuardarBilletera;
-        private Label lblResumenBilletera;
         private GroupBox groupBox1;
         private GroupBox groupBox2;
         private DateTimePicker dtpFechaMovimiento;
@@ -461,10 +454,12 @@
         private Label label11;
         private ComboBox cmbDiaRecordatorio;
         private Label label10;
-        private NumericUpDown numAporteSemana;
+        private NumericUpDown numAporteSemanal;
         private Label label9;
         private NumericUpDown numMontoObjetivo;
-        private ProgressBar prgMetaSeleccionada;
-        private Label lblDetalleMeta;
+        private Button btnEliminarBilletera;
+        private Button btnEliminarMeta;
+        private DataGridView dgvBilleteras;
+        private Button btnVerBilletera;
     }
 }

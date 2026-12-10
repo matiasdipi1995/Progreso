@@ -24,9 +24,7 @@ namespace Progreso.Desktop
         public UcSalud()
         {
             InitializeComponent();
-            var pnlGrafico = BuscarControl<Panel>("pnlGraficoTiempo");
-            if (pnlGrafico is not null)
-                pnlGrafico.Paint += PnlGraficoTiempo_Paint;
+            ConfigurarControlesIniciales();
         }
 
         public async Task InicializarAsync(LocalDatabaseService dbService, SesionLocalService sesionService)
@@ -47,6 +45,75 @@ namespace Progreso.Desktop
             return Controls.Find(nombre, searchAllChildren: true).OfType<T>().FirstOrDefault();
         }
 
+        private void ConfigurarControlesIniciales()
+        {
+            // Subir límites Maximum para evitar que queden clavados en 100
+            ConfigurarLimitesNumericos("numAlturaCm", 0, 300);
+            ConfigurarLimitesNumericos("numPesoInicial", 0, 500);
+            ConfigurarLimitesNumericos("numPesoObjetivo", 0, 500);
+            ConfigurarLimitesNumericos("numPesoActual", 0, 500);
+            ConfigurarLimitesNumericos("numMinutosHabito", 0, 1440);
+            ConfigurarLimitesNumericos("numTotalPaginas", 0, 10000);
+            ConfigurarLimitesNumericos("numPaginasLeidas", 1, 10000);
+
+            ConfigurarGrilla(BuscarControl<DataGridView>("dgvPesos"));
+            ConfigurarGrilla(BuscarControl<DataGridView>("dgvTiempo"));
+            ConfigurarGrilla(BuscarControl<DataGridView>("dgvLibros"));
+
+            var pnlGrafico = BuscarControl<Panel>("pnlGraficoTiempo");
+            if (pnlGrafico is not null)
+            {
+                pnlGrafico.Paint -= PnlGraficoTiempo_Paint;
+                pnlGrafico.Paint += PnlGraficoTiempo_Paint;
+            }
+
+            var dgvTiempo = BuscarControl<DataGridView>("dgvTiempo");
+            if (dgvTiempo is not null)
+            {
+                dgvTiempo.SelectionChanged -= dgvTiempo_SelectionChanged;
+                dgvTiempo.SelectionChanged += dgvTiempo_SelectionChanged;
+            }
+
+            var dgvLibros = BuscarControl<DataGridView>("dgvLibros");
+            if (dgvLibros is not null)
+            {
+                dgvLibros.SelectionChanged -= dgvLibros_SelectionChanged;
+                dgvLibros.SelectionChanged += dgvLibros_SelectionChanged;
+            }
+
+            ConectarClick("btnEliminarPeso", btnEliminarPeso_Click);
+            ConectarClick("btnEliminarTiempo", btnEliminarTiempo_Click);
+            ConectarClick("btnEliminarLibro", btnEliminarLibro_Click);
+        }
+
+        private void ConfigurarLimitesNumericos(string nombre, decimal min, decimal max)
+        {
+            var num = BuscarControl<NumericUpDown>(nombre);
+            if (num is null) return;
+            num.Minimum = min;
+            num.Maximum = max;
+        }
+
+        private void ConectarClick(string nombreBoton, EventHandler handler)
+        {
+            var btn = BuscarControl<Button>(nombreBoton);
+            if (btn is null) return;
+            btn.Click -= handler;
+            btn.Click += handler;
+        }
+
+        private static void ConfigurarGrilla(DataGridView? dgv)
+        {
+            if (dgv is null) return;
+            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgv.RowHeadersVisible = false;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.MultiSelect = false;
+            dgv.ReadOnly = true;
+            dgv.AllowUserToAddRows = false;
+            dgv.AllowUserToDeleteRows = false;
+        }
+
         public async Task RefrescarTodoAsync()
         {
             var sesion = _sesionService?.CargarSesion();
@@ -55,6 +122,7 @@ namespace Progreso.Desktop
                 return;
 
             Guid usuarioId = sesion.UsuarioId;
+            Guid? libroSeleccionadoId = ObtenerLibroSeleccionado()?.Id;
 
             var perfiles = await _repoPerfiles.ObtenerActivosAsync(usuarioId);
             _perfilActual = perfiles.OrderByDescending(p => p.UltimaModificacionUtc).FirstOrDefault();
@@ -73,8 +141,10 @@ namespace Progreso.Desktop
 
             ActualizarVistaSalud();
             ActualizarVistaTiempo();
-            ActualizarVistaLectura();
+            ActualizarVistaLectura(libroSeleccionadoId);
         }
+
+        // ==================== PESO E IMC ====================
 
         private async void btnGuardarPerfilSalud_Click(object? sender, EventArgs e)
         {
@@ -131,6 +201,21 @@ namespace Progreso.Desktop
             };
 
             await _repoPesos.GuardarAsync(registro, sesion.UsuarioId);
+            await RefrescarTodoAsync();
+        }
+
+        private async void btnEliminarPeso_Click(object? sender, EventArgs e)
+        {
+            var sesion = _sesionService?.CargarSesion();
+            var dgvPesos = BuscarControl<DataGridView>("dgvPesos");
+            if (sesion is null || _repoPesos is null || dgvPesos?.CurrentRow?.Cells["Id"]?.Value is not Guid id)
+                return;
+
+            var confirmar = MessageBox.Show("¿Seguro que querés eliminar este registro de peso?",
+                "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirmar != DialogResult.Yes) return;
+
+            await _repoPesos.EliminarLogicoAsync(id, sesion.UsuarioId);
             await RefrescarTodoAsync();
         }
 
@@ -205,9 +290,28 @@ namespace Progreso.Desktop
             {
                 dgvPesos.DataSource = _registrosPeso.Select(p => new
                 {
+                    p.Id,
                     Fecha = p.FechaRegistroUtc.ToLocalTime().ToString("dd/MM/yyyy"),
                     PesoKg = $"{p.PesoKg:N1} kg"
                 }).ToList();
+
+                if (dgvPesos.Columns["Id"] is not null)
+                    dgvPesos.Columns["Id"]!.Visible = false;
+            }
+        }
+
+        // ==================== HÁBITOS DE TIEMPO ====================
+
+        private void dgvTiempo_SelectionChanged(object? sender, EventArgs e)
+        {
+            var dgvTiempo = BuscarControl<DataGridView>("dgvTiempo");
+            if (dgvTiempo?.CurrentRow?.Cells["Hábito"]?.Value is string nombreHabito)
+            {
+                var txtNombre = BuscarControl<TextBox>("txtNombreHabito");
+                if (txtNombre is not null)
+                    txtNombre.Text = nombreHabito;
+
+                ActualizarResumenYGraficoTiempo(nombreHabito);
             }
         }
 
@@ -243,27 +347,63 @@ namespace Progreso.Desktop
             await RefrescarTodoAsync();
         }
 
+        private async void btnEliminarTiempo_Click(object? sender, EventArgs e)
+        {
+            var sesion = _sesionService?.CargarSesion();
+            var dgvTiempo = BuscarControl<DataGridView>("dgvTiempo");
+            if (sesion is null || _repoTiempo is null || dgvTiempo?.CurrentRow?.Cells["Id"]?.Value is not Guid id)
+                return;
+
+            var confirmar = MessageBox.Show("¿Seguro que querés eliminar este registro de tiempo?",
+                "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirmar != DialogResult.Yes) return;
+
+            await _repoTiempo.EliminarLogicoAsync(id, sesion.UsuarioId);
+            await RefrescarTodoAsync();
+        }
+
         private void ActualizarVistaTiempo()
         {
-            var lblTiempo = BuscarControl<Label>("lblResumenTiempo");
             var dgvTiempo = BuscarControl<DataGridView>("dgvTiempo");
-            var pnlGrafico = BuscarControl<Panel>("pnlGraficoTiempo");
-
-            int totalMinutos = _registrosTiempo.Sum(r => r.Minutos);
-            int recordSesion = _registrosTiempo.Count > 0 ? _registrosTiempo.Max(r => r.Minutos) : 0;
-
-            if (lblTiempo is not null)
-                lblTiempo.Text = $"Acumulado total: {totalMinutos} min | Récord en una sesión: {recordSesion} min";
 
             if (dgvTiempo is not null)
             {
                 dgvTiempo.DataSource = _registrosTiempo.Select(r => new
                 {
+                    r.Id,
                     Fecha = r.FechaRegistroUtc.ToLocalTime().ToString("dd/MM/yyyy"),
                     Hábito = r.NombreHabito,
                     r.Minutos,
                     r.Notas
                 }).ToList();
+
+                if (dgvTiempo.Columns["Id"] is not null)
+                    dgvTiempo.Columns["Id"]!.Visible = false;
+            }
+
+            string filtroHabito = BuscarControl<TextBox>("txtNombreHabito")?.Text.Trim() ?? string.Empty;
+            ActualizarResumenYGraficoTiempo(filtroHabito);
+        }
+
+        private void ActualizarResumenYGraficoTiempo(string filtroHabito)
+        {
+            var lblTiempo = BuscarControl<Label>("lblResumenTiempo");
+            var pnlGrafico = BuscarControl<Panel>("pnlGraficoTiempo");
+
+            var filtrados = string.IsNullOrWhiteSpace(filtroHabito)
+                ? _registrosTiempo
+                : _registrosTiempo.Where(r => string.Equals(r.NombreHabito, filtroHabito, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (filtrados.Count == 0)
+                filtrados = _registrosTiempo;
+
+            int totalMinutos = filtrados.Sum(r => r.Minutos);
+            int recordSesion = filtrados.Count > 0 ? filtrados.Max(r => r.Minutos) : 0;
+
+            if (lblTiempo is not null)
+            {
+                string etiqueta = string.IsNullOrWhiteSpace(filtroHabito) ? "Total" : filtroHabito;
+                lblTiempo.Text = $"{etiqueta}: {totalMinutos} min | Récord: {recordSesion} min";
             }
 
             pnlGrafico?.Invalidate();
@@ -273,42 +413,76 @@ namespace Progreso.Desktop
         {
             if (sender is not Panel panel) return;
 
+            string filtroHabito = BuscarControl<TextBox>("txtNombreHabito")?.Text.Trim() ?? string.Empty;
+            var baseDatos = string.IsNullOrWhiteSpace(filtroHabito)
+                ? _registrosTiempo
+                : _registrosTiempo.Where(r => string.Equals(r.NombreHabito, filtroHabito, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (baseDatos.Count == 0)
+                baseDatos = _registrosTiempo;
+
             var ultimos7Dias = Enumerable.Range(0, 7)
                 .Select(offset => DateTime.Today.AddDays(-6 + offset))
                 .ToList();
 
             var valoresPorDia = ultimos7Dias.Select(dia => new
             {
-                Etiqueta = dia.ToString("ddd"),
-                Minutos = _registrosTiempo
+                Etiqueta = dia.ToString("ddd").Replace(".", string.Empty),
+                Minutos = baseDatos
                     .Where(r => r.FechaRegistroUtc.ToLocalTime().Date == dia)
                     .Sum(r => r.Minutos)
             }).ToList();
 
             int maxMin = Math.Max(10, valoresPorDia.Max(v => v.Minutos));
-            int margenIzq = 12;
-            int margenSup = 12;
-            int margenInf = 24;
+            int margenIzq = 6;
+            int margenSup = 20;
+            int margenInf = 22;
             int altoDisponible = Math.Max(20, panel.Height - margenSup - margenInf);
-            int anchoCol = Math.Max(24, (panel.Width - margenIzq * 2) / 7);
+            int anchoCol = Math.Max(20, (panel.Width - margenIzq * 2) / 7);
 
             using var brushBarra = new SolidBrush(Color.SteelBlue);
             using var brushTexto = new SolidBrush(panel.ForeColor);
-            using var font = new Font(Font.FontFamily, 8f);
+            using var font = new Font(Font.FontFamily, 7.5f);
+            using var formatoCentrado = new StringFormat { Alignment = StringAlignment.Center };
 
             for (int i = 0; i < valoresPorDia.Count; i++)
             {
                 var item = valoresPorDia[i];
                 int altoBarra = (int)Math.Round((item.Minutos / (double)maxMin) * altoDisponible);
-                int x = margenIzq + i * anchoCol + 4;
+                int colX = margenIzq + i * anchoCol;
+                int w = Math.Max(10, anchoCol - 10);
+                int x = colX + (anchoCol - w) / 2;
                 int y = margenSup + (altoDisponible - altoBarra);
-                int w = Math.Max(12, anchoCol - 10);
 
                 if (altoBarra > 0)
                     e.Graphics.FillRectangle(brushBarra, x, y, w, altoBarra);
 
-                e.Graphics.DrawString($"{item.Etiqueta} ({item.Minutos}m)", font, brushTexto, x - 2, panel.Height - 18);
+                // Minutos centrados arriba de la barra
+                if (item.Minutos > 0)
+                {
+                    var rectMin = new RectangleF(colX, Math.Max(2, y - 14), anchoCol, 14);
+                    e.Graphics.DrawString($"{item.Minutos}m", font, brushTexto, rectMin, formatoCentrado);
+                }
+
+                // Día centrado abajo
+                var rectDia = new RectangleF(colX, panel.Height - 18, anchoCol, 16);
+                e.Graphics.DrawString(item.Etiqueta, font, brushTexto, rectDia, formatoCentrado);
             }
+        }
+
+        // ==================== LECTURA ====================
+
+        private LibroLectura? ObtenerLibroSeleccionado()
+        {
+            var dgvLibros = BuscarControl<DataGridView>("dgvLibros");
+            if (dgvLibros?.CurrentRow?.Cells["Id"]?.Value is Guid id)
+                return _libros.FirstOrDefault(l => l.Id == id);
+            return _libros.FirstOrDefault();
+        }
+
+        private void dgvLibros_SelectionChanged(object? sender, EventArgs e)
+        {
+            ActualizarBarraLibroSeleccionado();
         }
 
         private async void btnCrearLibro_Click(object? sender, EventArgs e)
@@ -346,34 +520,79 @@ namespace Progreso.Desktop
             var sesion = _sesionService?.CargarSesion();
             if (sesion is null || _repoLibros is null || _libros.Count == 0) return;
 
-            var dgvLibros = BuscarControl<DataGridView>("dgvLibros");
-            string? tituloSeleccionado = dgvLibros?.CurrentRow?.Cells["Titulo"]?.Value?.ToString();
+            var libro = ObtenerLibroSeleccionado();
+            if (libro is null) return;
 
-            var libro = _libros.FirstOrDefault(l => l.Titulo == tituloSeleccionado) ?? _libros.First();
-            libro.PaginasLeidas = Math.Min(libro.TotalPaginas, libro.PaginasLeidas + 3);
+            var numPaginas = BuscarControl<NumericUpDown>("numPaginasLeidas");
+            int paginasASumar = numPaginas is not null ? (int)numPaginas.Value : 3;
+            if (paginasASumar <= 0)
+            {
+                MessageBox.Show("Ingresá una cantidad de páginas mayor a cero.", "Dato inválido",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            libro.PaginasLeidas = Math.Min(libro.TotalPaginas, libro.PaginasLeidas + paginasASumar);
 
             await _repoLibros.GuardarAsync(libro, sesion.UsuarioId);
             await RefrescarTodoAsync();
         }
 
-        private void ActualizarVistaLectura()
+        private async void btnEliminarLibro_Click(object? sender, EventArgs e)
+        {
+            var sesion = _sesionService?.CargarSesion();
+            var libro = ObtenerLibroSeleccionado();
+            if (sesion is null || _repoLibros is null || libro is null) return;
+
+            var confirmar = MessageBox.Show($"¿Seguro que querés eliminar el libro '{libro.Titulo}'?",
+                "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirmar != DialogResult.Yes) return;
+
+            await _repoLibros.EliminarLogicoAsync(libro.Id, sesion.UsuarioId);
+            await RefrescarTodoAsync();
+        }
+
+        private void ActualizarVistaLectura(Guid? libroSeleccionadoId = null)
         {
             var dgvLibros = BuscarControl<DataGridView>("dgvLibros");
-            var prgLectura = BuscarControl<ProgressBar>("prgLectura");
-            var lblProgreso = BuscarControl<Label>("lblProgresoLectura");
 
             if (dgvLibros is not null)
             {
                 dgvLibros.DataSource = _libros.Select(l => new
                 {
+                    l.Id,
                     l.Titulo,
                     Leidas = l.PaginasLeidas,
                     Total = l.TotalPaginas,
                     Restantes = Math.Max(0, l.TotalPaginas - l.PaginasLeidas)
                 }).ToList();
+
+                if (dgvLibros.Columns["Id"] is not null)
+                    dgvLibros.Columns["Id"]!.Visible = false;
+
+                if (libroSeleccionadoId.HasValue)
+                {
+                    foreach (DataGridViewRow fila in dgvLibros.Rows)
+                    {
+                        if (fila.Cells["Id"]?.Value is Guid id && id == libroSeleccionadoId.Value)
+                        {
+                            fila.Selected = true;
+                            dgvLibros.CurrentCell = fila.Cells["Titulo"];
+                            break;
+                        }
+                    }
+                }
             }
 
-            var libroActual = _libros.FirstOrDefault();
+            ActualizarBarraLibroSeleccionado();
+        }
+
+        private void ActualizarBarraLibroSeleccionado()
+        {
+            var prgLectura = BuscarControl<ProgressBar>("prgLectura");
+            var lblProgreso = BuscarControl<Label>("lblProgresoLectura");
+
+            var libroActual = ObtenerLibroSeleccionado();
             if (libroActual is not null && libroActual.TotalPaginas > 0)
             {
                 int restantes = Math.Max(0, libroActual.TotalPaginas - libroActual.PaginasLeidas);
@@ -383,7 +602,7 @@ namespace Progreso.Desktop
                     prgLectura.Value = Math.Clamp(pct, prgLectura.Minimum, prgLectura.Maximum);
 
                 if (lblProgreso is not null)
-                    lblProgreso.Text = $"Te faltan {restantes} páginas ({libroActual.PaginasLeidas}/{libroActual.TotalPaginas})";
+                    lblProgreso.Text = $"{libroActual.Titulo}: te faltan {restantes} pág. ({libroActual.PaginasLeidas}/{libroActual.TotalPaginas})";
             }
             else
             {

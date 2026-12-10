@@ -7,8 +7,8 @@
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
 
-            <!-- IMC y Peso -->
-            <Frame Padding="12" CornerRadius="8">
+            <!-- 1. IMC Y PESO -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" Stroke="LightGray">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Peso e IMC" FontSize="18" FontAttributes="Bold" />
                     <Entry x:Name="EntryAltura" Placeholder="Altura en cm (ej: 175)" Keyboard="Numeric" />
@@ -16,38 +16,91 @@
                     <Entry x:Name="EntryPesoObjetivo" Placeholder="Peso objetivo kg" Keyboard="Numeric" />
                     <Button Text="Guardar Perfil" Clicked="OnGuardarPerfilClicked" />
 
+                    <BoxView HeightRequest="1" Color="LightGray" Margin="0,4" />
+
                     <Entry x:Name="EntryPesoActual" Placeholder="Nuevo peso actual kg" Keyboard="Numeric" />
                     <Button Text="Registrar Peso" Clicked="OnRegistrarPesoClicked" BackgroundColor="DarkSlateBlue" />
 
                     <ProgressBar x:Name="ProgPesoInvertido" Progress="0" />
                     <Label x:Name="LblImc" FontSize="13" FontAttributes="Bold" />
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
-            <!-- Hábito de Tiempo -->
-            <Frame Padding="12" CornerRadius="8">
+            <!-- 2. HÁBITOS DE TIEMPO (separados por hábito) -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" Stroke="LightGray">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="Hábito de Tiempo" FontSize="18" FontAttributes="Bold" />
-                    <Entry x:Name="EntryHabito" Placeholder="Hábito (ej: Meditación)" Text="Meditación" />
-                    <Entry x:Name="EntryMinutos" Placeholder="Minutos" Keyboard="Numeric" />
-                    <Entry x:Name="EntryNotasHabito" Placeholder="Notas" />
-                    <Button Text="Registrar Minutos" Clicked="OnRegistrarTiempoClicked" BackgroundColor="Teal" />
-                    <Label x:Name="LblResumenTiempo" FontSize="13" />
-                </VerticalStackLayout>
-            </Frame>
+                    <Label Text="Hábitos de Tiempo" FontSize="18" FontAttributes="Bold" />
 
-            <!-- Lectura -->
-            <Frame Padding="12" CornerRadius="8">
+                    <Label Text="Hábito existente:" FontSize="13" TextColor="Gray" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Picker x:Name="PickerHabitos"
+                                Title="Elegí un hábito"
+                                SelectedIndexChanged="OnHabitoChanged" />
+                        <Button Grid.Column="1"
+                                Text="Eliminar"
+                                Clicked="OnEliminarHabitoClicked"
+                                BackgroundColor="Crimson" />
+                    </Grid>
+
+                    <Entry x:Name="EntryNuevoHabito" Placeholder="O escribí un hábito nuevo (ej: Meditación, Kegel)" />
+                    <Entry x:Name="EntryMinutos" Placeholder="Minutos de esta sesión" Keyboard="Numeric" />
+                    <Entry x:Name="EntryNotasHabito" Placeholder="Notas (opcional)" />
+                    <Button Text="Registrar Minutos" Clicked="OnRegistrarTiempoClicked" BackgroundColor="Teal" />
+
+                    <Label x:Name="LblResumenTiempo" FontSize="13" FontAttributes="Bold" TextColor="#512BD4" />
+
+                    <CollectionView x:Name="CvTiempos" SelectionMode="Single" HeightRequest="120">
+                        <CollectionView.EmptyView>
+                            <Label Text="Sin sesiones registradas para este hábito."
+                                   TextColor="Gray"
+                                   FontSize="12"
+                                   Padding="4" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout Padding="4">
+                                    <Label Text="{Binding Resumen}" FontSize="13" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 3. LECTURA (selector de libro + páginas libres) -->
+            <Border Padding="12" StrokeShape="RoundRectangle 10" Stroke="LightGray">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Lectura" FontSize="18" FontAttributes="Bold" />
+
+                    <Label Text="Libro actual:" FontSize="13" TextColor="Gray" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Picker x:Name="PickerLibros"
+                                Title="Elegí un libro"
+                                SelectedIndexChanged="OnLibroChanged" />
+                        <Button Grid.Column="1"
+                                Text="Eliminar"
+                                Clicked="OnEliminarLibroClicked"
+                                BackgroundColor="Crimson" />
+                    </Grid>
+
+                    <ProgressBar x:Name="ProgLectura" Progress="0" />
+                    <Label x:Name="LblLectura" FontSize="13" FontAttributes="Bold" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry x:Name="EntryPaginasLeidas" Placeholder="Páginas leídas" Keyboard="Numeric" />
+                        <Button Grid.Column="1"
+                                Text="Sumar Páginas"
+                                Clicked="OnSumarPaginasClicked"
+                                BackgroundColor="DarkGreen" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="LightGray" Margin="0,4" />
+                    <Label Text="Agregar nuevo libro:" FontSize="13" TextColor="Gray" />
                     <Entry x:Name="EntryTituloLibro" Placeholder="Título del libro" />
                     <Entry x:Name="EntryTotalPaginas" Placeholder="Total de páginas" Keyboard="Numeric" />
                     <Button Text="Agregar Libro" Clicked="OnCrearLibroClicked" />
-                    <Button Text="+3 Páginas" Clicked="OnSumarTresPaginasClicked" BackgroundColor="DarkGreen" />
-                    <ProgressBar x:Name="ProgLectura" Progress="0" />
-                    <Label x:Name="LblLectura" FontSize="13" />
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

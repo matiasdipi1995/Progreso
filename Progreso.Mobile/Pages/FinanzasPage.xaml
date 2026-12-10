@@ -4,69 +4,103 @@
              x:Class="Progreso.Mobile.Pages.FinanzasPage"
              Title="Finanzas">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="16">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16">
 
-            <!-- Billeteras -->
-            <Frame Padding="12" CornerRadius="8">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Billeteras" FontSize="18" FontAttributes="Bold" />
-                    <Picker x:Name="PickerBilleteras" SelectedIndexChanged="OnBilleteraChanged" />
-                    <Entry x:Name="EntryNombreBilletera" Placeholder="Nombre de billetera" />
-                    <Entry x:Name="EntryTna" Placeholder="TNA (%)" Keyboard="Numeric" />
+                <!-- 1. MOVIMIENTOS (lo más cotidiano, arriba) -->
+                <Border Padding="12" StrokeShape="RoundRectangle 10" Stroke="LightGray">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Movimientos" FontSize="18" FontAttributes="Bold" />
+                        <Picker x:Name="PickerBilleteraMov"
+                                Title="Seleccioná una billetera"
+                                SelectedIndexChanged="OnBilleteraMovChanged" />
+                        <Label x:Name="LblResumenBilletera" FontSize="13" FontAttributes="Bold" TextColor="#512BD4" />
+
+                        <Picker x:Name="PickerTipoMovimiento" Title="Tipo de movimiento" />
+                        <Entry x:Name="EntryMontoMovimiento" Placeholder="Monto" Keyboard="Numeric" />
+                        <Entry x:Name="EntryDescMovimiento" Placeholder="Descripción" />
+                        <DatePicker x:Name="DateMovimiento" />
+                        <Button Text="Agregar Movimiento" Clicked="OnAgregarMovimientoClicked" />
+
+                        <CollectionView x:Name="CvMovimientos" HeightRequest="150">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout Padding="4">
+                                        <Label Text="{Binding Resumen}" FontSize="13" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 2. METAS DE AHORRO (selector propio y días en español) -->
+                <Border Padding="12" StrokeShape="RoundRectangle 10" Stroke="LightGray">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Metas de Ahorro" FontSize="18" FontAttributes="Bold" />
+                        <Picker x:Name="PickerBilleteraMeta" Title="Billetera asociada a la meta" />
+                        <Entry x:Name="EntryNombreMeta" Placeholder="Nombre de la meta" />
+                        <Entry x:Name="EntryMontoObjetivo" Placeholder="Monto objetivo" Keyboard="Numeric" />
+                        <Entry x:Name="EntryAporteSemanal" Placeholder="Aporte semanal comprometido" Keyboard="Numeric" />
+                        <Picker x:Name="PickerDiaRecordatorio" Title="Día de recordatorio" />
+                        <Button Text="Crear Meta" Clicked="OnCrearMetaClicked" />
+
+                        <ProgressBar x:Name="ProgMeta" Progress="0" Margin="0,6,0,0" />
+                        <Label x:Name="LblDetalleMeta" FontSize="13" />
+
+                        <CollectionView x:Name="CvMetas"
+                                        HeightRequest="140"
+                                        SelectionMode="Single"
+                                        SelectionChanged="OnMetaSelectionChanged">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout Padding="6">
+                                        <Label Text="{Binding Resumen}" FontSize="13" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Button Text="Cumplir Aporte Semanal (Meta seleccionada)"
+                                Clicked="OnCumplirSemanalClicked"
+                                BackgroundColor="Teal" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 3. BILLETERAS (botón discreto al final) -->
+                <Button Text="Gestionar / Nueva Billetera"
+                        Clicked="OnAbrirModalBilleteraClicked"
+                        BackgroundColor="DarkSlateGray"
+                        Margin="0,4,0,16" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Ventana emergente para crear / eliminar billeteras -->
+        <Grid x:Name="ModalBilletera"
+              IsVisible="False"
+              BackgroundColor="#80000000"
+              InputTransparent="False">
+            <Border StrokeShape="RoundRectangle 14"
+                    BackgroundColor="White"
+                    Padding="20"
+                    Margin="24"
+                    VerticalOptions="Center">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Gestionar Billeteras" FontSize="18" FontAttributes="Bold" TextColor="#222222" />
+                    <Entry x:Name="EntryNombreBilletera" Placeholder="Nombre de nueva billetera" TextColor="#222222" />
+                    <Entry x:Name="EntryTna" Placeholder="TNA (%)" Keyboard="Numeric" TextColor="#222222" />
                     <Button Text="Guardar Billetera" Clicked="OnGuardarBilleteraClicked" />
-                    <Label x:Name="LblResumenBilletera" FontSize="13" FontAttributes="Bold" />
+
+                    <BoxView HeightRequest="1" Color="LightGray" Margin="0,4" />
+                    <Label Text="Eliminar billetera existente:" FontSize="13" TextColor="Gray" />
+                    <Picker x:Name="PickerEliminarBilletera" Title="Elegí billetera a eliminar" TextColor="#222222" />
+                    <Button Text="Eliminar Seleccionada" Clicked="OnEliminarBilleteraClicked" BackgroundColor="Crimson" />
+
+                    <Button Text="Cerrar" Clicked="OnCerrarModalBilleteraClicked" BackgroundColor="Gray" />
                 </VerticalStackLayout>
-            </Frame>
-
-            <!-- Movimientos -->
-            <Frame Padding="12" CornerRadius="8">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Movimientos" FontSize="18" FontAttributes="Bold" />
-                    <Picker x:Name="PickerTipoMovimiento" />
-                    <Entry x:Name="EntryMontoMovimiento" Placeholder="Monto" Keyboard="Numeric" />
-                    <Entry x:Name="EntryDescMovimiento" Placeholder="Descripción" />
-                    <DatePicker x:Name="DateMovimiento" />
-                    <Button Text="Agregar Movimiento" Clicked="OnAgregarMovimientoClicked" />
-
-                    <CollectionView x:Name="CvMovimientos" HeightRequest="150">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <VerticalStackLayout Padding="4">
-                                    <Label Text="{Binding Resumen}" FontSize="13" />
-                                </VerticalStackLayout>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                </VerticalStackLayout>
-            </Frame>
-
-            <!-- Metas de Ahorro -->
-            <Frame Padding="12" CornerRadius="8">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Metas de Ahorro" FontSize="18" FontAttributes="Bold" />
-                    <Entry x:Name="EntryNombreMeta" Placeholder="Nombre de la meta" />
-                    <Entry x:Name="EntryMontoObjetivo" Placeholder="Monto objetivo" Keyboard="Numeric" />
-                    <Entry x:Name="EntryAporteSemanal" Placeholder="Aporte semanal comprometido" Keyboard="Numeric" />
-                    <Picker x:Name="PickerDiaRecordatorio" />
-                    <Button Text="Crear Meta" Clicked="OnCrearMetaClicked" />
-                    <Button Text="Cumplir Aporte Semanal" Clicked="OnCumplirSemanalClicked" BackgroundColor="Teal" />
-
-                    <ProgressBar x:Name="ProgMeta" Progress="0" />
-                    <Label x:Name="LblDetalleMeta" FontSize="13" />
-
-                    <CollectionView x:Name="CvMetas" HeightRequest="140">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <VerticalStackLayout Padding="4">
-                                    <Label Text="{Binding Resumen}" FontSize="13" />
-                                </VerticalStackLayout>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
-                </VerticalStackLayout>
-            </Frame>
-
-        </VerticalStackLayout>
-    </ScrollView>
+            </Border>
+        </Grid>
+    </Grid>
 </ContentPage>

@@ -17,33 +17,54 @@ public class MobileApiClientService
         _baseUrl = baseUrl.TrimEnd('/');
         _http = new HttpClient
         {
-            Timeout = TimeSpan.FromSeconds(30)
+            Timeout = TimeSpan.FromSeconds(90)
         };
     }
 
     public async Task<(bool Ok, string Mensaje)> RegistrarAsync(string email, string password)
     {
-        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/auth/registro", new RegistroRequest(email, password));
-        return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
+        try
+        {
+            var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/auth/registro", new RegistroRequest(email, password));
+            return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Error de conexión: {ex.Message}");
+        }
     }
 
     public async Task<(bool Ok, string Mensaje)> VerificarEmailAsync(string email, string codigo)
     {
-        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/auth/verificar-email", new VerificarEmailRequest(email, codigo));
-        return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
+        try
+        {
+            var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/auth/verificar-email", new VerificarEmailRequest(email, codigo));
+            return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Error de conexión: {ex.Message}");
+        }
     }
 
     public async Task<(bool Ok, AuthResponse? Auth, string Error)> LoginAsync(string email, string password)
     {
-        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/auth/login", new LoginRequest(email, password));
-        if (!resp.IsSuccessStatusCode)
+        try
         {
-            string err = await resp.Content.ReadAsStringAsync();
-            return (false, null, string.IsNullOrWhiteSpace(err) ? "No se pudo iniciar sesión." : err);
-        }
+            var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/auth/login", new LoginRequest(email, password));
+            if (!resp.IsSuccessStatusCode)
+            {
+                string err = await resp.Content.ReadAsStringAsync();
+                return (false, null, string.IsNullOrWhiteSpace(err) ? "No se pudo iniciar sesión." : err);
+            }
 
-        var auth = await resp.Content.ReadFromJsonAsync<AuthResponse>();
-        return (auth is not null, auth, auth is null ? "Respuesta vacía." : string.Empty);
+            var auth = await resp.Content.ReadFromJsonAsync<AuthResponse>();
+            return (auth is not null, auth, auth is null ? "Respuesta vacía." : string.Empty);
+        }
+        catch (Exception ex)
+        {
+            return (false, null, $"Error de conexión: {ex.Message}");
+        }
     }
 
     public async Task<ResultadoSyncMobile> SincronizarAsync(

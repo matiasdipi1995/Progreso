@@ -9,12 +9,16 @@ public record ResultadoSincronizacion(bool Exito, string Mensaje, DateTime? Fech
 
 public class ApiClientService : IDisposable
 {
+    public const string UrlProduccion = "https://progreso-api.onrender.com";
+
     private readonly HttpClient _http;
     private readonly string _baseUrl;
 
-    public ApiClientService(string baseUrl)
+    public ApiClientService(string baseUrl = UrlProduccion)
     {
-        _baseUrl = baseUrl.TrimEnd('/');
+        _baseUrl = string.IsNullOrWhiteSpace(baseUrl)
+            ? UrlProduccion
+            : baseUrl.TrimEnd('/');
 
         var handler = new HttpClientHandler
         {
@@ -32,7 +36,7 @@ public class ApiClientService : IDisposable
 
         _http = new HttpClient(handler)
         {
-            Timeout = TimeSpan.FromSeconds(30)
+            Timeout = TimeSpan.FromSeconds(90)
         };
     }
 
@@ -155,9 +159,9 @@ public class ApiClientService : IDisposable
     }
 
     private static async Task AplicarRemotoEnLocalAsync<T>(
-    RepositorioSincronizable<T> repo,
-    IEnumerable<T> itemsRemotos,
-    Guid usuarioId) where T : EntidadSincronizable, new()
+        RepositorioSincronizable<T> repo,
+        IEnumerable<T> itemsRemotos,
+        Guid usuarioId) where T : EntidadSincronizable, new()
     {
         foreach (var itemRemoto in itemsRemotos)
         {

@@ -43,26 +43,30 @@
             dgvPesos = new DataGridView();
             groupBox1 = new GroupBox();
             groupBox2 = new GroupBox();
-            txtNombreHabito = new TextBox();
-            label1 = new Label();
-            numMinutosHabito = new NumericUpDown();
-            label6 = new Label();
-            txtNotasHabito = new TextBox();
-            label7 = new Label();
-            btnRegistrarTiempo = new Button();
-            lblResumenTiempo = new Label();
-            pnlGraficoTiempo = new Panel();
             dgvTiempo = new DataGridView();
+            pnlGraficoTiempo = new Panel();
+            lblResumenTiempo = new Label();
+            btnRegistrarTiempo = new Button();
+            label7 = new Label();
+            txtNotasHabito = new TextBox();
+            label6 = new Label();
+            numMinutosHabito = new NumericUpDown();
+            label1 = new Label();
+            txtNombreHabito = new TextBox();
             groupBox3 = new GroupBox();
-            txtTituloLibro = new TextBox();
-            label8 = new Label();
-            numTotalPaginas = new NumericUpDown();
-            label9 = new Label();
-            btnCrearLibro = new Button();
-            btnSumarTresPaginas = new Button();
-            prgLectura = new ProgressBar();
-            lblProgresoLectura = new Label();
             dgvLibros = new DataGridView();
+            lblProgresoLectura = new Label();
+            prgLectura = new ProgressBar();
+            btnSumarTresPaginas = new Button();
+            btnCrearLibro = new Button();
+            label9 = new Label();
+            numTotalPaginas = new NumericUpDown();
+            label8 = new Label();
+            txtTituloLibro = new TextBox();
+            numPaginasLeidas = new NumericUpDown();
+            btnEliminarPeso = new Button();
+            btnEliminarTiempo = new Button();
+            btnEliminarLibro = new Button();
             ((System.ComponentModel.ISupportInitialize)numAlturaCm).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numPesoInicial).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numPesoObjetivo).BeginInit();
@@ -70,11 +74,12 @@
             ((System.ComponentModel.ISupportInitialize)dgvPesos).BeginInit();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numMinutosHabito).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvTiempo).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numMinutosHabito).BeginInit();
             groupBox3.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numTotalPaginas).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvLibros).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numTotalPaginas).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numPaginasLeidas).BeginInit();
             SuspendLayout();
             // 
             // numAlturaCm
@@ -83,7 +88,7 @@
             numAlturaCm.Location = new Point(152, 38);
             numAlturaCm.Maximum = new decimal(new int[] { 300, 0, 0, 0 });
             numAlturaCm.Name = "numAlturaCm";
-            numAlturaCm.Size = new Size(215, 31);
+            numAlturaCm.Size = new Size(391, 31);
             numAlturaCm.TabIndex = 0;
             // 
             // label2
@@ -98,8 +103,9 @@
             // numPesoInicial
             // 
             numPesoInicial.Location = new Point(152, 77);
+            numPesoInicial.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             numPesoInicial.Name = "numPesoInicial";
-            numPesoInicial.Size = new Size(215, 31);
+            numPesoInicial.Size = new Size(391, 31);
             numPesoInicial.TabIndex = 3;
             // 
             // label3
@@ -114,8 +120,9 @@
             // numPesoObjetivo
             // 
             numPesoObjetivo.Location = new Point(152, 118);
+            numPesoObjetivo.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             numPesoObjetivo.Name = "numPesoObjetivo";
-            numPesoObjetivo.Size = new Size(215, 31);
+            numPesoObjetivo.Size = new Size(391, 31);
             numPesoObjetivo.TabIndex = 5;
             // 
             // label4
@@ -132,7 +139,7 @@
             btnGuardarPerfilSalud.BackColor = Color.FromArgb(128, 255, 128);
             btnGuardarPerfilSalud.Location = new Point(6, 166);
             btnGuardarPerfilSalud.Name = "btnGuardarPerfilSalud";
-            btnGuardarPerfilSalud.Size = new Size(361, 43);
+            btnGuardarPerfilSalud.Size = new Size(537, 43);
             btnGuardarPerfilSalud.TabIndex = 7;
             btnGuardarPerfilSalud.Text = "Guardar Perfil de Salud";
             btnGuardarPerfilSalud.UseVisualStyleBackColor = false;
@@ -141,8 +148,9 @@
             // numPesoActual
             // 
             numPesoActual.Location = new Point(152, 266);
+            numPesoActual.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numPesoActual.Name = "numPesoActual";
-            numPesoActual.Size = new Size(215, 31);
+            numPesoActual.Size = new Size(391, 31);
             numPesoActual.TabIndex = 8;
             // 
             // label5
@@ -159,7 +167,7 @@
             btnRegistrarPeso.BackColor = Color.FromArgb(128, 128, 255);
             btnRegistrarPeso.Location = new Point(6, 304);
             btnRegistrarPeso.Name = "btnRegistrarPeso";
-            btnRegistrarPeso.Size = new Size(361, 36);
+            btnRegistrarPeso.Size = new Size(537, 36);
             btnRegistrarPeso.TabIndex = 10;
             btnRegistrarPeso.Text = "Registrar Peso";
             btnRegistrarPeso.UseVisualStyleBackColor = false;
@@ -178,20 +186,21 @@
             // 
             prgPesoInvertido.Location = new Point(6, 346);
             prgPesoInvertido.Name = "prgPesoInvertido";
-            prgPesoInvertido.Size = new Size(361, 34);
+            prgPesoInvertido.Size = new Size(537, 34);
             prgPesoInvertido.TabIndex = 12;
             // 
             // dgvPesos
             // 
             dgvPesos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvPesos.Location = new Point(6, 384);
+            dgvPesos.Location = new Point(6, 395);
             dgvPesos.Name = "dgvPesos";
             dgvPesos.RowHeadersWidth = 62;
-            dgvPesos.Size = new Size(361, 239);
+            dgvPesos.Size = new Size(537, 368);
             dgvPesos.TabIndex = 13;
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(btnEliminarPeso);
             groupBox1.Controls.Add(label2);
             groupBox1.Controls.Add(dgvPesos);
             groupBox1.Controls.Add(numAlturaCm);
@@ -207,13 +216,14 @@
             groupBox1.Controls.Add(btnGuardarPerfilSalud);
             groupBox1.Location = new Point(14, 14);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(373, 629);
+            groupBox1.Size = new Size(549, 824);
             groupBox1.TabIndex = 14;
             groupBox1.TabStop = false;
             groupBox1.Text = "Peso e IMC";
             // 
             // groupBox2
             // 
+            groupBox2.Controls.Add(btnEliminarTiempo);
             groupBox2.Controls.Add(dgvTiempo);
             groupBox2.Controls.Add(pnlGraficoTiempo);
             groupBox2.Controls.Add(lblResumenTiempo);
@@ -224,71 +234,28 @@
             groupBox2.Controls.Add(numMinutosHabito);
             groupBox2.Controls.Add(label1);
             groupBox2.Controls.Add(txtNombreHabito);
-            groupBox2.Location = new Point(393, 14);
+            groupBox2.Location = new Point(569, 14);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(363, 629);
+            groupBox2.Size = new Size(600, 824);
             groupBox2.TabIndex = 15;
             groupBox2.TabStop = false;
             groupBox2.Text = "Hábito de Tiempo";
             // 
-            // txtNombreHabito
+            // dgvTiempo
             // 
-            txtNombreHabito.Location = new Point(207, 38);
-            txtNombreHabito.Name = "txtNombreHabito";
-            txtNombreHabito.Size = new Size(150, 31);
-            txtNombreHabito.TabIndex = 0;
+            dgvTiempo.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvTiempo.Location = new Point(21, 432);
+            dgvTiempo.Name = "dgvTiempo";
+            dgvTiempo.RowHeadersWidth = 62;
+            dgvTiempo.Size = new Size(573, 331);
+            dgvTiempo.TabIndex = 9;
             // 
-            // label1
+            // pnlGraficoTiempo
             // 
-            label1.AutoSize = true;
-            label1.Location = new Point(21, 37);
-            label1.Name = "label1";
-            label1.Size = new Size(166, 25);
-            label1.TabIndex = 1;
-            label1.Text = "Nombre del Habito";
-            // 
-            // numMinutosHabito
-            // 
-            numMinutosHabito.Location = new Point(207, 77);
-            numMinutosHabito.Name = "numMinutosHabito";
-            numMinutosHabito.Size = new Size(150, 31);
-            numMinutosHabito.TabIndex = 2;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Location = new Point(21, 77);
-            label6.Name = "label6";
-            label6.Size = new Size(165, 25);
-            label6.TabIndex = 3;
-            label6.Text = "Minutos del Habito";
-            // 
-            // txtNotasHabito
-            // 
-            txtNotasHabito.Location = new Point(207, 120);
-            txtNotasHabito.Name = "txtNotasHabito";
-            txtNotasHabito.Size = new Size(150, 31);
-            txtNotasHabito.TabIndex = 4;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Location = new Point(21, 118);
-            label7.Name = "label7";
-            label7.Size = new Size(147, 25);
-            label7.TabIndex = 5;
-            label7.Text = "Notas del Habito";
-            // 
-            // btnRegistrarTiempo
-            // 
-            btnRegistrarTiempo.BackColor = Color.FromArgb(255, 192, 128);
-            btnRegistrarTiempo.Location = new Point(21, 166);
-            btnRegistrarTiempo.Name = "btnRegistrarTiempo";
-            btnRegistrarTiempo.Size = new Size(336, 43);
-            btnRegistrarTiempo.TabIndex = 6;
-            btnRegistrarTiempo.Text = "Registrar Tiempo";
-            btnRegistrarTiempo.UseVisualStyleBackColor = false;
-            btnRegistrarTiempo.Click += btnRegistrarTiempo_Click;
+            pnlGraficoTiempo.Location = new Point(21, 266);
+            pnlGraficoTiempo.Name = "pnlGraficoTiempo";
+            pnlGraficoTiempo.Size = new Size(573, 150);
+            pnlGraficoTiempo.TabIndex = 8;
             // 
             // lblResumenTiempo
             // 
@@ -299,24 +266,70 @@
             lblResumenTiempo.TabIndex = 7;
             lblResumenTiempo.Text = "Resumen del Tiempo";
             // 
-            // pnlGraficoTiempo
+            // btnRegistrarTiempo
             // 
-            pnlGraficoTiempo.Location = new Point(21, 266);
-            pnlGraficoTiempo.Name = "pnlGraficoTiempo";
-            pnlGraficoTiempo.Size = new Size(336, 150);
-            pnlGraficoTiempo.TabIndex = 8;
+            btnRegistrarTiempo.BackColor = Color.FromArgb(255, 192, 128);
+            btnRegistrarTiempo.Location = new Point(21, 166);
+            btnRegistrarTiempo.Name = "btnRegistrarTiempo";
+            btnRegistrarTiempo.Size = new Size(573, 43);
+            btnRegistrarTiempo.TabIndex = 6;
+            btnRegistrarTiempo.Text = "Registrar Tiempo";
+            btnRegistrarTiempo.UseVisualStyleBackColor = false;
+            btnRegistrarTiempo.Click += btnRegistrarTiempo_Click;
             // 
-            // dgvTiempo
+            // label7
             // 
-            dgvTiempo.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvTiempo.Location = new Point(21, 432);
-            dgvTiempo.Name = "dgvTiempo";
-            dgvTiempo.RowHeadersWidth = 62;
-            dgvTiempo.Size = new Size(336, 191);
-            dgvTiempo.TabIndex = 9;
+            label7.AutoSize = true;
+            label7.Location = new Point(21, 118);
+            label7.Name = "label7";
+            label7.Size = new Size(147, 25);
+            label7.TabIndex = 5;
+            label7.Text = "Notas del Habito";
+            // 
+            // txtNotasHabito
+            // 
+            txtNotasHabito.Location = new Point(207, 120);
+            txtNotasHabito.Name = "txtNotasHabito";
+            txtNotasHabito.Size = new Size(387, 31);
+            txtNotasHabito.TabIndex = 4;
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Location = new Point(21, 77);
+            label6.Name = "label6";
+            label6.Size = new Size(165, 25);
+            label6.TabIndex = 3;
+            label6.Text = "Minutos del Habito";
+            // 
+            // numMinutosHabito
+            // 
+            numMinutosHabito.Location = new Point(207, 77);
+            numMinutosHabito.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
+            numMinutosHabito.Name = "numMinutosHabito";
+            numMinutosHabito.Size = new Size(387, 31);
+            numMinutosHabito.TabIndex = 2;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(21, 37);
+            label1.Name = "label1";
+            label1.Size = new Size(166, 25);
+            label1.TabIndex = 1;
+            label1.Text = "Nombre del Habito";
+            // 
+            // txtNombreHabito
+            // 
+            txtNombreHabito.Location = new Point(207, 38);
+            txtNombreHabito.Name = "txtNombreHabito";
+            txtNombreHabito.Size = new Size(387, 31);
+            txtNombreHabito.TabIndex = 0;
             // 
             // groupBox3
             // 
+            groupBox3.Controls.Add(btnEliminarLibro);
+            groupBox3.Controls.Add(numPaginasLeidas);
             groupBox3.Controls.Add(dgvLibros);
             groupBox3.Controls.Add(lblProgresoLectura);
             groupBox3.Controls.Add(prgLectura);
@@ -326,76 +339,21 @@
             groupBox3.Controls.Add(numTotalPaginas);
             groupBox3.Controls.Add(label8);
             groupBox3.Controls.Add(txtTituloLibro);
-            groupBox3.Location = new Point(762, 14);
+            groupBox3.Location = new Point(1175, 14);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(388, 629);
+            groupBox3.Size = new Size(600, 824);
             groupBox3.TabIndex = 16;
             groupBox3.TabStop = false;
             groupBox3.Text = "Lectura";
             // 
-            // txtTituloLibro
+            // dgvLibros
             // 
-            txtTituloLibro.Location = new Point(142, 38);
-            txtTituloLibro.Name = "txtTituloLibro";
-            txtTituloLibro.Size = new Size(240, 31);
-            txtTituloLibro.TabIndex = 0;
-            // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.Location = new Point(6, 40);
-            label8.Name = "label8";
-            label8.Size = new Size(130, 25);
-            label8.TabIndex = 1;
-            label8.Text = "Titulo del Libro";
-            // 
-            // numTotalPaginas
-            // 
-            numTotalPaginas.Location = new Point(221, 83);
-            numTotalPaginas.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
-            numTotalPaginas.Name = "numTotalPaginas";
-            numTotalPaginas.Size = new Size(161, 31);
-            numTotalPaginas.TabIndex = 2;
-            // 
-            // label9
-            // 
-            label9.AutoSize = true;
-            label9.Location = new Point(6, 83);
-            label9.Name = "label9";
-            label9.Size = new Size(209, 25);
-            label9.TabIndex = 3;
-            label9.Text = "Numero Total de Paginas";
-            // 
-            // btnCrearLibro
-            // 
-            btnCrearLibro.BackColor = Color.FromArgb(128, 255, 128);
-            btnCrearLibro.Font = new Font("Segoe UI", 12F);
-            btnCrearLibro.Location = new Point(6, 120);
-            btnCrearLibro.Name = "btnCrearLibro";
-            btnCrearLibro.Size = new Size(376, 45);
-            btnCrearLibro.TabIndex = 4;
-            btnCrearLibro.Text = "Crear Libro";
-            btnCrearLibro.UseVisualStyleBackColor = false;
-            btnCrearLibro.Click += btnCrearLibro_Click;
-            // 
-            // btnSumarTresPaginas
-            // 
-            btnSumarTresPaginas.BackColor = Color.Lime;
-            btnSumarTresPaginas.Font = new Font("Segoe UI", 12F);
-            btnSumarTresPaginas.Location = new Point(6, 171);
-            btnSumarTresPaginas.Name = "btnSumarTresPaginas";
-            btnSumarTresPaginas.Size = new Size(376, 47);
-            btnSumarTresPaginas.TabIndex = 5;
-            btnSumarTresPaginas.Text = "Sumar Tres Paginas";
-            btnSumarTresPaginas.UseVisualStyleBackColor = false;
-            btnSumarTresPaginas.Click += btnSumarTresPaginas_Click;
-            // 
-            // prgLectura
-            // 
-            prgLectura.Location = new Point(6, 237);
-            prgLectura.Name = "prgLectura";
-            prgLectura.Size = new Size(376, 34);
-            prgLectura.TabIndex = 6;
+            dgvLibros.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvLibros.Location = new Point(6, 346);
+            dgvLibros.Name = "dgvLibros";
+            dgvLibros.RowHeadersWidth = 62;
+            dgvLibros.Size = new Size(588, 417);
+            dgvLibros.TabIndex = 8;
             // 
             // lblProgresoLectura
             // 
@@ -406,14 +364,106 @@
             lblProgresoLectura.TabIndex = 7;
             lblProgresoLectura.Text = "Progreso Lectura";
             // 
-            // dgvLibros
+            // prgLectura
             // 
-            dgvLibros.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvLibros.Location = new Point(6, 346);
-            dgvLibros.Name = "dgvLibros";
-            dgvLibros.RowHeadersWidth = 62;
-            dgvLibros.Size = new Size(376, 277);
-            dgvLibros.TabIndex = 8;
+            prgLectura.Location = new Point(6, 237);
+            prgLectura.Name = "prgLectura";
+            prgLectura.Size = new Size(588, 34);
+            prgLectura.TabIndex = 6;
+            // 
+            // btnSumarTresPaginas
+            // 
+            btnSumarTresPaginas.BackColor = Color.Lime;
+            btnSumarTresPaginas.Font = new Font("Segoe UI", 12F);
+            btnSumarTresPaginas.Location = new Point(6, 171);
+            btnSumarTresPaginas.Name = "btnSumarTresPaginas";
+            btnSumarTresPaginas.Size = new Size(300, 47);
+            btnSumarTresPaginas.TabIndex = 5;
+            btnSumarTresPaginas.Text = "Sumar Paginas";
+            btnSumarTresPaginas.UseVisualStyleBackColor = false;
+            btnSumarTresPaginas.Click += btnSumarTresPaginas_Click;
+            // 
+            // btnCrearLibro
+            // 
+            btnCrearLibro.BackColor = Color.FromArgb(128, 255, 128);
+            btnCrearLibro.Font = new Font("Segoe UI", 12F);
+            btnCrearLibro.Location = new Point(6, 120);
+            btnCrearLibro.Name = "btnCrearLibro";
+            btnCrearLibro.Size = new Size(588, 45);
+            btnCrearLibro.TabIndex = 4;
+            btnCrearLibro.Text = "Crear Libro";
+            btnCrearLibro.UseVisualStyleBackColor = false;
+            btnCrearLibro.Click += btnCrearLibro_Click;
+            // 
+            // label9
+            // 
+            label9.AutoSize = true;
+            label9.Location = new Point(6, 83);
+            label9.Name = "label9";
+            label9.Size = new Size(209, 25);
+            label9.TabIndex = 3;
+            label9.Text = "Numero Total de Paginas";
+            // 
+            // numTotalPaginas
+            // 
+            numTotalPaginas.Location = new Point(221, 83);
+            numTotalPaginas.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            numTotalPaginas.Name = "numTotalPaginas";
+            numTotalPaginas.Size = new Size(373, 31);
+            numTotalPaginas.TabIndex = 2;
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Location = new Point(6, 40);
+            label8.Name = "label8";
+            label8.Size = new Size(130, 25);
+            label8.TabIndex = 1;
+            label8.Text = "Titulo del Libro";
+            // 
+            // txtTituloLibro
+            // 
+            txtTituloLibro.Location = new Point(142, 38);
+            txtTituloLibro.Name = "txtTituloLibro";
+            txtTituloLibro.Size = new Size(452, 31);
+            txtTituloLibro.TabIndex = 0;
+            // 
+            // numPaginasLeidas
+            // 
+            numPaginasLeidas.Location = new Point(343, 182);
+            numPaginasLeidas.Name = "numPaginasLeidas";
+            numPaginasLeidas.Size = new Size(251, 31);
+            numPaginasLeidas.TabIndex = 9;
+            // 
+            // btnEliminarPeso
+            // 
+            btnEliminarPeso.BackColor = Color.Red;
+            btnEliminarPeso.Location = new Point(6, 784);
+            btnEliminarPeso.Name = "btnEliminarPeso";
+            btnEliminarPeso.Size = new Size(537, 34);
+            btnEliminarPeso.TabIndex = 14;
+            btnEliminarPeso.Text = "Eliminar Peso";
+            btnEliminarPeso.UseVisualStyleBackColor = false;
+            // 
+            // btnEliminarTiempo
+            // 
+            btnEliminarTiempo.BackColor = Color.Red;
+            btnEliminarTiempo.Location = new Point(6, 784);
+            btnEliminarTiempo.Name = "btnEliminarTiempo";
+            btnEliminarTiempo.Size = new Size(588, 34);
+            btnEliminarTiempo.TabIndex = 10;
+            btnEliminarTiempo.Text = "Eliminar Registro";
+            btnEliminarTiempo.UseVisualStyleBackColor = false;
+            // 
+            // btnEliminarLibro
+            // 
+            btnEliminarLibro.BackColor = Color.Red;
+            btnEliminarLibro.Location = new Point(6, 784);
+            btnEliminarLibro.Name = "btnEliminarLibro";
+            btnEliminarLibro.Size = new Size(588, 34);
+            btnEliminarLibro.TabIndex = 10;
+            btnEliminarLibro.Text = "Eliminar Libro";
+            btnEliminarLibro.UseVisualStyleBackColor = false;
             // 
             // UcSalud
             // 
@@ -424,7 +474,7 @@
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
             Name = "UcSalud";
-            Size = new Size(1168, 663);
+            Size = new Size(1793, 851);
             ((System.ComponentModel.ISupportInitialize)numAlturaCm).EndInit();
             ((System.ComponentModel.ISupportInitialize)numPesoInicial).EndInit();
             ((System.ComponentModel.ISupportInitialize)numPesoObjetivo).EndInit();
@@ -434,12 +484,13 @@
             groupBox1.PerformLayout();
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)numMinutosHabito).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvTiempo).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numMinutosHabito).EndInit();
             groupBox3.ResumeLayout(false);
             groupBox3.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)numTotalPaginas).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvLibros).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numTotalPaginas).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numPaginasLeidas).EndInit();
             ResumeLayout(false);
         }
 
@@ -480,5 +531,9 @@
         private Label lblProgresoLectura;
         private ProgressBar prgLectura;
         private DataGridView dgvLibros;
+        private Button btnEliminarPeso;
+        private Button btnEliminarTiempo;
+        private Button btnEliminarLibro;
+        private NumericUpDown numPaginasLeidas;
     }
 }

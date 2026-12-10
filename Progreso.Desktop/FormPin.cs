@@ -18,6 +18,8 @@ public partial class FormPin : Form
         Text = _modoCrearPin ? "Configurar PIN de 4 dígitos" : "Ingresar PIN";
         txtPin.MaxLength = 4;
         txtPin.PasswordChar = '●';
+        AcceptButton = btnConfirmar;
+        ActiveControl = txtPin;
     }
 
     private void btnConfirmar_Click(object? sender, EventArgs e)
